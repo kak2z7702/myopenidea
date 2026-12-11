@@ -20,7 +20,7 @@
 
 По умолчанию сессия агента открывается вкладкой редактора (`sessionLocation`, `src/features/agents/store.ts:386`). Активный редактор следует за активной вкладкой активной панели (`src/editor/core/controller.ts:645–649`), и для вкладки агента он становится `null`. Тогда `report()` отправляет пустой снимок, `get_current_file` отвечает `{}`, а `sendSelection()` возвращает `false`. Это вывод из кода, в приложении не проверялось.
 
-Исправление этой части — в change `agent-sees-open-file`: функция последнего текстового редактора в `src/editor/api.ts` (обновляется в `_setActiveEditor`, строка 318, сбрасывается в `_removeEditor`, строка 326) и снимок в `report()` из `activeEditor() ?? lastTextEditor()`. Здесь считаем это готовым. Тот же change добавляет в `FocusedEditor` поле `visible` и переводит `report()` на `contextEditor()`; этот change берёт выделение из того же редактора и своего признака активности не вводит.
+Исправление этой части — в change `agent-sees-open-file`: поле `lastText` в `EditorRegistry` и функция `contextEditor()` = `active ?? lastText` в `src/editor/api.ts`; `report()` берёт `contextEditor()` и шлёт `visible`, а `FocusedEditor` получает `visible: bool`. Здесь считаем это готовым. Этот change берёт выделение из `contextEditor()` и своего признака активности не вводит.
 
 ## Решение
 
@@ -42,7 +42,7 @@
 
 ### 3. Выделение в промпте (`crates/ide-agent`)
 
-`AgentPrompt` (`model.rs:463`) получает поле:
+`agent-sees-open-file` добавляет в `AgentPrompt` поле `editor: Option<EditorContext>` (`path`, `visible`, `dirty`) и блок `<ide-context>` в `blocks()`. Выделение можно было бы положить туда опциональным полем, но Send to Agent закрепляет выделение даже при выключенном `agents.includeOpenFile`, и выделений может быть больше одного файла в будущем. Поэтому `AgentPrompt` получает отдельное поле:
 
 ```rust
 #[serde(default, skip_serializing_if = "Vec::is_empty")]
