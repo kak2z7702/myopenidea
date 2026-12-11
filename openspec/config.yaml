@@ -1,0 +1,46 @@
+schema: spec-driven
+
+context: |
+  Language: Russian
+
+  OpenIDEA — desktop IDE на Rust + Tauri 2 с многоязычным code intelligence
+  (LSP, DAP, индексация, поиск, VCS, запуск и отладка). Пользователи — разработчики,
+  которые приходят из IntelliJ IDEA.
+
+  Стек: Rust edition 2024, rust-version 1.96, Cargo workspace (crates/*, src-tauri).
+  Фронтенд: TypeScript, Vite, CSS Modules + токены (src/styles/tokens.css).
+  Плагины: WebAssembly component model, интерфейсы в wit/, сборка для wasm32-wasip2
+  (sdk/, plugins/ — отдельные workspace).
+
+  Архитектура:
+  - crates/ide-* — бэкенд, один домен на crate; общие типы — в ide-core.
+  - src-tauri/ — склейка: state.rs, commands/<domain>.rs, events.rs. Доменной логики нет.
+  - crates/ide-host — бинарь openidea-server (удалённая разработка) и CLI openidea-plugin.
+  - src/ — фронтенд: platform/, workbench/, ui/, features/<name>/.
+  - languages/<id>.toml — определения языков (99 штук).
+  - Источник правды по визуалу: DESIGN.md, PRODUCT.md.
+
+  Соглашения: IPC-координаты — 0-based строки, UTF-16 колонки; все команды
+  возвращают IdeResult<T>; тяжёлая работа вне UI-потока и Tauri-потока;
+  пользовательские действия — action со стабильным id.
+
+  Проверки: cargo nextest run --workspace, cargo clippy --workspace --all-targets -- -D warnings,
+  cargo fmt --all --check; pnpm typecheck, pnpm lint, pnpm test, pnpm e2e для затронутой фичи.
+  Полный список — CLAUDE.md и раздел «Before opening a PR».
+
+rules:
+  proposal:
+    - "Указать тип: фича | изменение поведения | фикс по спеке | фикс, спека молчала или ошибалась | рефакторинг | ресерч | зависимости/инфра."
+    - "Рефакторинг, фикс по спеке, ресерч, зависимости без смены контракта — skip_specs: true в .openspec.yaml; обязательны разделы «Не меняется» и «Критерий проверки»."
+    - "Обязателен раздел «Вне объёма»."
+    - "Для UI-изменений: что проверено в каждой теме (Islands Light, Islands Dark) и на узком окне, по DESIGN.md."
+  specs:
+    - "Delta — только для поведения, наблюдаемого снаружи: пользовательское поведение и горячие клавиши (action id и keymap по умолчанию), API плагинов (wit/), CLI (openidea-plugin, openidea-server — флаги, коды выхода), протокол openidea-server, формат languages/*.toml, формат настроек и сохраняемых данных."
+    - "Внутренний IPC между фронтендом и бэкендом, имена crates, типы и функции — не в спеке, а в design.md."
+    - "Описывать текущее состояние: без «как раньше / прежний», было → стало, хешей, имён changes, путей к файлам на машине разработчика."
+    - "Один концерн — один requirement (ориентир до 500 символов); у каждого — scenario с WHEN/THEN."
+    - "Спека — только на поведение этого репо; требования к внешним проектам и сервисам не описываем."
+  tasks:
+    - "Каждая задача — с «Проверка: команда → ожидаемый результат»."
+    - "Для Rust-части указывать crate, в котором менялся код; перед archive — cargo nextest run -p <crate>."
+    - "Последняя группа — сверить deltas с итогами apply и вычистить историю из MODIFIED до archive."

@@ -197,3 +197,11 @@ Several worktrees can be developed and run side by side.
   process-name kills such as `pkill openidea`.
 - When done: stop that worktree's app and dev session, delete its build output, then
   `git worktree remove ../<name>`.
+
+## OpenSpec
+
+- Спеки: `openspec/specs/`, активные изменения: `openspec/changes/`, архив: `openspec/changes/archive/`.
+- Порядок: `/opsx:propose` → ревью артефактов → `/opsx:apply` → проверка → `/opsx:archive`.
+- Change — на каждую задачу; код до утверждения proposal не пишем.
+- Когда нужны deltas и что в них писать — `openspec/config.yaml` → `rules`. Поведение проекта: пользовательское поведение и горячие клавиши, API плагинов (`wit/`), CLI `openidea-plugin` и `openidea-server`, протокол `openidea-server`, формат `languages/*.toml`, формат настроек и сохраняемых данных.
+- Сверка и архивация сделанного — `/spec-sweep`.
