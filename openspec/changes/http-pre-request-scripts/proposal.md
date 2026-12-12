@@ -6,7 +6,8 @@
 
 ## Допущения
 
-- Синтаксис и имена API берём из формата `.http`, который OpenIDEA уже читает (обработчики ответа `> {% … %}` работают так же). Это справка по формату, а решения по поведению принимаем для OpenIDEA.
+- Синтаксис и API скриптов совпадают с HTTP Client в IDE JetBrains: формат блока, имена объектов и методов, их параметры и порядок переменных берём из документации JetBrains. Ссылки и разбор, что подтверждено документацией, а что решаем сами, — в design.md, раздел «Сверка с HTTP Client JetBrains».
+- Где документация JetBrains молчит (ошибка скрипта, `client.exit()` перед запросом, «Convert to cURL and Copy»), решение принимаем сами и пишем об этом в design.md.
 - Скрипты перед запросом выполняются тем же движком QuickJS и с теми же лимитами, что и обработчики ответа.
 - Сети и файловой системы у скрипта нет: он только считает значения для запроса.
 
@@ -16,11 +17,12 @@
 
 ## Что меняется
 
-- Над строкой запроса можно написать `< {% … %}` или `< script.js`. Скрипт выполняется перед каждой отправкой запроса.
-- В скрипте доступны `request.variables.set/get` (переменные только этого запроса), чтение запроса (`request.method`, `request.url`, `request.headers`, `request.body`), `request.environment.get`, `client.global`, `client.log`, `client.exit`, `console.log`.
-- Новый объект `crypto`: SHA-256, SHA-512, HMAC-SHA256 и HMAC-SHA512 с ключом в виде текста, hex или base64 и выводом в hex или base64.
-- Ошибка скрипта или превышение лимита останавливает запрос: он не уходит, а пользователь видит ошибку с префиксом `pre-request script:`.
-- Логи и ошибки скрипта видны во вкладке **Tests** ответа отдельной секцией «Before request» и в ответе MCP-инструмента.
+- Над строкой запроса можно написать `< {% … %}` или `< путь/к/скрипту.js`. Скрипт выполняется перед каждой отправкой запроса.
+- В скрипте доступны `request.variables.set/get` (переменные только этого запроса), чтение запроса (`request.method`, `request.url.getRaw/tryGetSubstituted`, `request.headers.all()/findByName`, `request.body.getRaw/tryGetSubstituted`), `request.environment.get`, `client.global`, `client.log`, `client.exit`, `console.log`.
+- Новый объект `crypto`: хеши и HMAC на SHA-1, SHA-256, SHA-384, SHA-512 и MD5 с ключом в виде текста, hex или base64 и выводом в hex или base64, с теми же именами и параметрами методов, что у JetBrains. Текст — только в UTF-8.
+- `request.variables` дополнительно умеет `isEmpty/clear/clearAll`, не-строку приводит к строке, массив отклоняет ошибкой. `request.headers.findByName` ищет без учёта регистра и возвращает заголовок или `null`.
+- Ошибка скрипта или превышение лимита останавливает запрос: он не уходит, а пользователь видит ошибку с префиксом `pre-request script:`. Документация JetBrains этот случай не описывает, это наше решение (design.md, «Принятые решения», 9).
+- Логи и ошибки скрипта видны во вкладке **Tests** ответа отдельной секцией «Pre-request handler» и в ответе MCP-инструмента. У JetBrains это отдельная вкладка «Pre-request Handler».
 - Многострочный `< {% … %}` после строки запроса больше не попадает в тело.
 
 ## Возможности
@@ -43,16 +45,25 @@
 
 - Запрос с HMAC-подписью из примера в design.md уходит с верной подписью: сервер в интеграционном тесте `crates/ide-http/tests/pre_request_scripts.rs` пересчитывает её и отвечает 200.
 - HMAC-SHA256 и HMAC-SHA512 совпадают с векторами RFC 4231.
+- Пример из документации JetBrains (раздел про HMAC в Crypto API reference) работает без правок.
 - Скрипт с ошибкой или бесконечным циклом не отправляет запрос: тестовый сервер не получает ни одного соединения.
-- В приложении вкладка **Tests** показывает секцию «Before request» с логами скрипта в Islands Light и Islands Dark и на узком окне.
+- В приложении вкладка **Tests** показывает секцию с логами скрипта в Islands Light и Islands Dark и на узком окне.
 
 ## Вне объёма
 
-- `crypto.subtle`, `jwt.*`, `crypto.hmac.sha3()` и SHA-3.
-- `request.iteration()` и `request.templateValue` (запуск по коллекции данных).
+Всё ниже у JetBrains есть, а в этом change мы его не делаем. Поэтому полного совпадения с HTTP Client JetBrains этот change не даёт. Вызов этих API в скрипте перед запросом завершается ошибкой «… is not supported in pre-request scripts», сами API делаем отдельными changes (design.md, «Принятые решения», 8).
+
+- `crypto.subtle` (RSA, ECDSA), `jwt.*`, `crypto.hmac.sha3(bits)`.
+- `request.iteration()`, `request.templateValue()` и массив в `request.variables.set` (запуск по коллекции).
+- `client.global.headers.set/clear`: глобальные заголовки из скрипта.
+- `client.variables` (общая точка доступа ко всем областям переменных).
+- Динамические переменные как переменные JavaScript в скрипте: `$uuid`, `$random.*`, `$isoTimestamp`, `$env.X`. Понятную ошибку «is not supported» дают `$uuid`, `$env` и `$random.*`, остальные (`$isoTimestamp` и другие) падают с ReferenceError движка.
+- `sleep()`, `setTimeout()`, `clearTimeout()` и `await` в скрипте.
+- Общий блок `={% … %}` в начале файла и `import` из JavaScript-файлов.
+- Пути скрипта вне проекта и абсолютные пути. `{{$projectRoot}}` в пути делаем отдельным change сразу для `<` и `>`.
 - Прямое изменение запроса из скрипта (заголовков, тела, URL). Скрипт меняет запрос только через переменные.
 - `client.test` и `client.assert` в скрипте перед запросом.
-- Сеть, файлы и `import` в скриптах.
+- Сеть и файлы в скриптах.
 
 ## Влияние
 
@@ -60,8 +71,8 @@
 - crate `ide-host`: команда отправки запроса и MCP-инструмент HTTP-клиента.
 - `src/features/http-client`: вкладка **Tests**, подсветка JavaScript в `< {% … %}`, привязки `src/bindings.ts`.
 - `docs/en/guide/http-client.mdx` и `docs/zh/guide/http-client.mdx`: новый раздел и пункт из «Not supported».
-- Новые зависимости crate `ide-http`: `sha2`, `hmac`, `base64` (уже есть в `Cargo.lock`).
+- Новые зависимости crate `ide-http`: `sha1`, `sha2`, `md-5`, `hmac`, `base64` (все уже есть в `Cargo.lock`).
 
 ## Открытые вопросы
 
-См. раздел «Открытые вопросы» в design.md: порядок переменных, «Convert to cURL and Copy», `client.exit()` и разбиение на один или два PR.
+Нет. Решения, где документация JetBrains молчит, — в design.md, «Принятые решения». Весь change идёт одним PR.
