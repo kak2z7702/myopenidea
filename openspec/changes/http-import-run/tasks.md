@@ -22,7 +22,7 @@ Apply начинаем после change `http-pre-request-scripts`: поряд�
 
 ## 4. Интерфейс (src/features/http-client)
 
-- [ ] 4.1 Пересобрать привязки. Проверка: `pnpm gen:bindings`, затем `git diff src/bindings.ts` → в диффе только `kind` у `HttpRequestBlock`, тип `RunStep`, команда `httpRunSteps` и новые параметры `httpExecute`.
+- [x] 4.1 Пересобрать привязки. Проверка: `pnpm gen:bindings`, затем `git diff src/bindings.ts` → в диффе только `kind` у `HttpRequestBlock`, тип `RunStep`, команда `httpRunSteps` и новые параметры `httpExecute`.
 - [x] 4.2 `runRequest` для записи `run` выполняет шаги по очереди с `env_path` вызывающего файла, `running` держит путь вызывающего файла и индекс строки `run`, `runAll` разворачивает `run` на месте, остановка по решению 8. Проверка: `pnpm vitest run src/features/http-client/store.test.ts` → тесты «run выполняет шаги по порядку», «шаг получает env_path вызывающего файла», «шаги вложенного run получают env_path файла запуска», «ошибка подготовки останавливает остальные», «сетевая ошибка не останавливает», «Run All с run и обычными запросами», «Stop в вызывающем файле отменяет текущий и оставшиеся шаги», «ожидающая строка в Services показывает метод и адрес текущего шага» проходят.
 - [x] 4.3 Кнопка в гаттере на строке `run` с подсказкой и `aria-label` по цели (`Run '#login'`), ⌘Enter на строке `run` запускает её, ⌘Enter на строке `import` ничего не запускает и показывает уведомление, Convert to cURL на строке `run` показывает ошибку, подсветка `import` и `run` токеном `keyword` в `language.ts`. Проверка: `pnpm vitest run src/features/http-client` → тесты «гаттер у run», «runAtCaret на строке run», «copyAtCaret на строке run — ошибка, буфер не меняется», «runAtCaret на строке import — уведомление, запросов нет», «подсветка директив: keyword» проходят.
 - [x] 4.4 ⌘-клик по пути в `import` и `run` в `fileNavigation.ts`. Проверка: `pnpm vitest run src/features/http-client/fileNavigation.test.ts` → тесты «путь после import», «путь после run», «путь перед (@…)», «#имя не путь» проходят.
@@ -37,8 +37,8 @@ Apply начинаем после change `http-pre-request-scripts`: поряд�
 
 ## 6. Проверка в приложении
 
-- [ ] 6.1 Запустить пример из design.md с тестовым сервером: кнопка у `run #login`, затем запрос с токеном. Проверка: в Services две записи, у второго запроса заголовок `Authorization` с токеном из ответа.
-- [ ] 6.2 Проверить гаттер и подсветку в Islands Light и Islands Dark и на узком окне. Проверка: скриншоты, фокус и `aria-label` у кнопки `run` как у кнопки запроса.
+- [x] 6.1 Запустить пример из design.md с тестовым сервером: кнопка у `run #login`, затем запрос с токеном. Проверка: в Services две записи, у второго запроса заголовок `Authorization` с токеном из ответа.
+- [x] 6.2 Проверить гаттер и подсветку в Islands Light и Islands Dark и на узком окне. Проверка: скриншоты, фокус и `aria-label` у кнопки `run` как у кнопки запроса.
 - [x] 6.3 Прогнать e2e подсветки HTTP-клиента. Проверка: `pnpm e2e e2e/httpHighlight.spec.ts` → проходит.
 
 ## 7. Закрытие
