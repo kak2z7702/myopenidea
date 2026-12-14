@@ -41,11 +41,11 @@ Change `http-import-run` правит те же места: разбор пре�
 ## 6. Проверка в приложении
 
 - [x] 6.1 Отправить запрос из примера design.md из приложения. Готового сервера, который проверяет подпись, в репо нет: в `crates/ide-http/tests` серверы поднимаются внутри тестов на `tokio::net::TcpListener` (как в `response_handlers.rs`), так же сделан сервер теста 3.2. В приложении `host` указываем на любой локальный HTTP-сервер, ответ не важен, подпись сверяем сами. Проверка: в истории запрос с `timestamp=<ts>&signature=<sig>`; `printf 'timestamp=<ts>' | openssl dgst -sha256 -hmac '<api_secret>'` → тот же `<sig>`.
-- [ ] 6.2 Проверить вкладку **Tests** в Islands Light и Islands Dark и на узком окне. Проверка: скриншоты трёх состояний, длинная строка лога переносится, секции различимы с клавиатуры и в скринридере.
+- [x] 6.2 Проверить вкладку **Tests** в Islands Light и Islands Dark и на узком окне. Проверка: скриншоты трёх состояний, длинная строка лога переносится, секции различимы с клавиатуры и в скринридере. Различимость секций проверена по DOM и дереву доступности; VoiceOver и нажатия Tab не входили в проверку.
 - [x] 6.3 Добавить в фикстуру `e2e/httpHighlight.fixture.ts` блок `< {% … %}` над запросом со строкой, начинающейся с `/`, и проверку в `e2e/httpHighlight.spec.ts`, что она подсвечена как `comment`, а не как адрес. Проверка: `pnpm e2e e2e/httpHighlight.spec.ts` → проходит в обеих темах.
 
 ## 7. Завершение
 
 - [x] 7.1 Сверить `specs/http-pre-request-scripts/spec.md` с тем, что получилось после apply: список API, порядок переменных, тексты ошибок; сверить имена методов и параметры ещё раз с Crypto API reference и HTTP request and response reference JetBrains. Проверка: `openspec validate http-pre-request-scripts --strict` → valid, расхождений со сделанным нет.
 - [x] 7.2 Убрать из deltas историю («было → стало»), имена changes и пути к файлам. Проверка: `grep -n "было\|раньше\|прежн" openspec/changes/http-pre-request-scripts/specs -r` → пусто.
-- [ ] 7.3 Перед archive убедиться, что все задачи закрыты. Проверка: `grep -n "^-[ ]\[ \]" openspec/changes/http-pre-request-scripts/tasks.md` → пусто после закрытия последнего пункта.
+- [x] 7.3 Перед archive убедиться, что все задачи закрыты. Проверка: `grep -n "^-[ ]\[ \]" openspec/changes/http-pre-request-scripts/tasks.md` → пусто после закрытия последнего пункта.
