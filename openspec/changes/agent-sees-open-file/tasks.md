@@ -14,10 +14,10 @@
 
 ## 3. Поле сообщения и блок для агента (crate ide-agent)
 
-- [ ] 3.1 Добавить `EditorContext` и `AgentPrompt.editor`, пересобрать привязки. Проверка: `pnpm gen:bindings` → `git diff --stat src/bindings.ts` показывает только новый тип и поле.
-- [ ] 3.2 В `blocks()` добавить блок `<ide-context>` с путём относительно `cwd` задачи и пересчётом для worktree. Проверка: `cargo nextest run -p ide-agent -E 'test(editor_context)'` → тесты «путь относительно cwd», «worktree», «файла нет в worktree», «без editor вывод не меняется» проходят.
-- [ ] 3.3 Проверить, что адаптеры Claude, Codex и Copilot передают блок как текст. Проверка: `cargo nextest run -p ide-agent -E 'test(native)'` → новые тесты по одному на адаптер проходят.
-- [ ] 3.4 Прогнать crate целиком. Проверка: `cargo nextest run -p ide-agent` и `cargo clippy -p ide-agent -p ide-host --all-targets -- -D warnings` → без ошибок.
+- [x] 3.1 Добавить `EditorContext` и `AgentPrompt.editor`, пересобрать привязки. Проверка: `pnpm gen:bindings` → `git diff --stat src/bindings.ts` показывает только новый тип и поле.
+- [x] 3.2 В `blocks()` добавить блок `<ide-context>` с путём относительно `cwd` задачи и пересчётом для worktree. Проверка: `cargo nextest run -p ide-agent -E 'test(editor_context)'` → тесты «путь относительно cwd», «worktree», «файла нет в worktree», «без editor вывод не меняется» проходят.
+- [x] 3.3 Проверить, что адаптеры Claude, Codex и Copilot передают блок как текст. Проверка: `cargo nextest run -p ide-agent -E 'test(native)'` → новые тесты по одному на адаптер проходят.
+- [x] 3.4 Прогнать crate целиком. Проверка: `cargo nextest run -p ide-agent` и `cargo clippy -p ide-agent -p ide-host --all-targets -- -D warnings` → без ошибок.
 
 ## 4. Чип в поле ввода (src/features/agents)
 
