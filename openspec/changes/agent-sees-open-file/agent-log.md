@@ -1,0 +1,20 @@
+# Журнал apply: agent-sees-open-file (группы 1-3)
+
+Код: worktree .worktrees/agent-open-file. Группы 1-2 на ветке feat/agent-sees-open-file-mcp, группа 3 на feat/agent-sees-open-file-prompt. Группы 4 и 5 не начинались (ждут решения мейнтейнера).
+
+## Группа 1: последний текстовый редактор
+
+- Сделано: `lastText` в `EditorRegistry` и `contextEditor()` (`src/editor/api.ts`); `_setActiveEditor` обновляет `lastText`, `_setLastTextEditor` для закрытия вкладки; в `onTabsChanged` (`src/editor/core/controller.ts`) при закрытии вкладки `lastText` берётся из видимой панели (`visibleTextHandle`), иначе null.
+- Тесты: `src/editor/core/contextEditor.test.ts` (3 теста).
+- Проверки: `pnpm typecheck` - без ошибок; `pnpm vitest run src/editor/core/contextEditor.test.ts` - 3 из 3 проходят.
+- Падение на старом поведении: при `contextEditor() = active` падают «вкладка чата не сбрасывает файл» и «закрытие вкладки берёт соседнюю панель»; без блока переноса в `onTabsChanged` падают «закрытие вкладки берёт соседнюю панель» и «нет текстовых вкладок -> null».
+- Отклонения: проверка 1.2 по tasks.md - `pnpm vitest run src/editor/core` целиком, см. ниже (прогон всей папки в общем наборе).
+
+## Группа 2: снимок и MCP-инструменты (коммит d7d18929b, ветка feat/agent-sees-open-file-mcp)
+
+- Сделано: `src/features/mcp/index.ts` берёт `contextEditor()` и шлёт `visible` (редактор есть в `useEditorRegistry.editors`); `FocusedEditor.visible` (`#[serde(default = ...)]`, по умолчанию true) в `reports.rs`; `get_current_file` отдаёт `visible`, `get_all_open_file_paths` - `activeFileVisible`; описания инструментов; bindings (`pnpm gen:bindings`, +12 строк: поле `visible` в `FocusedEditor` и в `mcpSetFocusedEditor`); docs en+zh.
+- Проверки: `pnpm vitest run src/features/mcp` - 32 из 32; `cargo nextest run -p ide-host -E 'test(mcp)'` - 302 из 302; `cargo nextest run -p ide-host --no-fail-fast` - 1961 из 1961 (в первом прогоне без --no-fail-fast упал `mcp_secrets::user_server_values_stay_out_of_the_user_settings`, отдельно и при повторном полном прогоне проходит - флак, к change не относится); `npx mint broken-links` - без ошибок; clippy, fmt, typecheck, lint, format:check, knip - чисто (lint/knip: только старые предупреждения).
+- Падение до правки: новые тесты `a_file_hidden_behind_a_chat_tab_...` и обновлённый `window_reports_supply_...` падают на `editors.rs` без `visible`; в `reporters.test.ts` на старом `index.ts` падают все 10 тестов (мок больше не даёт `activeEditor`, в том числе тест «visible: false»).
+- Задача 2.3 НЕ сделана. Причина: два окна одного проекта используют один и тот же `Project` (`open_project_with_untitled` -> `open_elsewhere`, `insert_project`), то есть один `AgentManager` и один список задач на оба окна (`subscribe_as` отдаёт все задачи каждому окну). Бэкенд не знает, в каком окне открыта вкладка задачи. `McpCallerSession.task_id` в upstream уже есть (добавлять не нужно), но выбрать по нему окно нельзя: `has_task` одинаков у обоих. Нужно решение: например, фронтенд сообщает бэкенду задачу видимой вкладки чата (новое поле в `mcp_set_focused_editor`/новая команда), и `window()` выбирает окно по ней.
+- 6.3 не проверялось: нужен живой агент с входом в аккаунт и включённым встроенным MCP; без этого не имитирую.
+- Отклонения от design: `visible` по умолчанию true при отсутствии поля (старый фронтенд не присылал скрытых редакторов); в `get_all_open_file_paths` флаг назван `activeFileVisible` (на верхнем уровне `visible` было бы неоднозначно); `visible` считается как «обработчик в `editors`», а не по MCP-снимку панелей.
