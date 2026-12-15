@@ -1,6 +1,6 @@
 ## Как сейчас агент может узнать открытый файл
 
-Номера строк указаны по ветке `fork-tooling`.
+Описание «как было» и номера строк в нём относятся к ветке `fork-tooling` до слияния PR #10490, #10491 и #10492. Что из плана есть в `main`, а чего нет, сказано в разделах 2, 5 и 7.
 
 Два пути. Оба работают не до конца.
 
@@ -31,18 +31,11 @@
 
 ### 1. Последний текстовый редактор
 
-В `EditorRegistry` (`src/editor/api.ts`) добавить `lastText: TextEditorHandle | null`.
-
-- `EditorController.setActiveSlot` обновляет `lastText`, когда `slot != null`.
-- В `onTabsChanged`, когда удаляется слот, равный `lastText`, берётся активный текстовый слот другой видимой панели, иначе `null`.
-- Новая функция `contextEditor()`: `active ?? lastText`.
-- `activeEditor()` для действий редактора не трогаем.
-
-Эту часть использует и change про выделение в файле. Владелец — этот change.
+В `main` (PR #10492) есть `lastTextEditor()` в `EditorController` (`src/editor/core/controller.ts`, поле `lastTextTabId`) и в сервисе редактора (`src/workbench/contributions/editor.ts`). Его используют MCP-снимок и чип в поле ввода. Наших `lastText` в `EditorRegistry` и `contextEditor()` в `main` нет. `activeEditor()` для действий редактора не меняется.
 
 ### 2. Снимок для MCP
 
-`report()` в `src/features/mcp/index.ts` берёт `contextEditor()` вместо `activeEditor()` и добавляет `visible` (вкладка файла активна в своей панели). `FocusedEditor` в `reports.rs` получает поле `visible: bool` с `#[serde(default)]`. `current_file` и `open_editors` в `editors.rs` отдают `visible`. Описание `get_current_file` дополняется.
+`report()` в `src/features/mcp/index.ts`, когда активна вкладка чата, берёт `lastTextEditor()` из `main` (PR #10492) и помечает снимок `agentFallback`. `FocusedEditor` в `reports.rs` хранит `agent_fallback`. `current_file` в `editors.rs` отдаёт `visible: !agent_fallback`; `Reports::focused` отбрасывает такой снимок, поэтому `activeFilePath` у `get_all_open_file_paths` пуст, пока файл за вкладкой чата. Описание `get_current_file` дополнено.
 
 ### 3. Поле сообщения
 
@@ -64,7 +57,7 @@ pub struct AgentPrompt {
 
 Почему не ещё один элемент `files`: `files` означает «учти содержимое» и встраивает до 256 КБ. Открытый файл — подсказка о месте, содержимое агент дочитает сам.
 
-Поле необязательное: сохранённые сообщения, очередь и ходы `Send Later` читаются без миграции, `upgrade_entry` не меняется. Фронтенд заполняет поле в `toPrompt`/`promptOf` (`src/features/agents/store.ts`, около строки 1833) в момент нажатия «отправить». Автоматизации поле не заполняют. Привязки — `pnpm gen:bindings`.
+Поле необязательное: сохранённые сообщения, очередь и ходы `Send Later` читаются без миграции, `upgrade_entry` не меняется. Фронтенд заполняет поле в `outgoingPrompt` (`src/features/agents/store.ts`) через `editorContext(key)` (`src/features/agents/composerContext.ts`) в момент отправки: поле получает только сообщение с показанным чипом. Автоматизации поле не заполняют (`editor: None` в `crates/ide-host/src/mcp/automations.rs`), отложенные ходы бэкенд отбрасывает (`Task::editor_note`). Привязки — `pnpm gen:bindings`.
 
 ### 4. Блок для агента
 
@@ -84,24 +77,36 @@ The user has src/parser/lexer.rs open in the editor (unsaved changes).
 
 ### 5. Чип в поле ввода
 
-- Чип в строке чипов `Composer.tsx`, тот же вид, что `ReferenceChip`, приглушённый стиль, подсказка «Агент увидит, что этот файл открыт».
-- Пункт **Add Context → Открытый файл** в меню `Composer.tsx` (около строки 2097) возвращает убранный чип.
-- Не показываем для виртуальных URI (`isVirtualUri`, как в `sendSelection()`), для файлов вне проектов задачи (как в `appendToComposer`), в Restricted Mode.
-- Отправленное сообщение хранит поле `editor` и рисует его чипом в ленте.
-- Настройка `agents.includeOpenFile`, по умолчанию `true`, в **Settings › Agents › General**.
-- Тексты — в `src/platform/locales/text/en.json` и `zh.json`.
+В `main` (PR #10491):
+
+- Чип в строке чипов `Composer.tsx` (`FileChip`), подсказка — путь относительно проекта, кнопка удаления с `aria-label` «Remove Open File», Backspace в пустом поле тоже убирает чип.
+- Файл берёт `src/features/agents/composerContext.ts`: активный редактор, а при активной вкладке чата, главной или сравнения — `lastTextEditor()`.
+- Не показываем для виртуальных URI (`isVirtualUri`), для файлов вне проектов (`referenceOf` не даёт пути), для задач-автоматизаций и редакторов сообщений (`edit:`), для сообщений, начинающихся с `!` или слэш-команды.
+- Убранный чип хранится в черновике (`removedEditor`) и после отправки остаётся убранным, пока не сменится файл.
+- Тексты: «Remove Open File» в `en.json` и `zh.json`.
+
+Нет в `main`:
+
+- пункт **Add Context → Открытый файл**, возвращающий чип;
+- скрытие чипа, когда файл уже есть среди `@`-ссылок;
+- скрытие чипа в Restricted Mode;
+- чип открытого файла в отправленном сообщении в ленте;
+- настройка `agents.includeOpenFile` в **Settings › Agents › General**: мейнтейнер включил чип по умолчанию, выключателя нет; отключить можно только убрав чип в каждом сообщении;
+- раздел «Context from the editor» в `docs/{en,zh}/guide/agents.mdx` про открытый файл.
+
+Пункты из этого списка берём, если мейнтейнер или пользователи попросят; спека описывает только то, что есть в `main`.
 
 ### 6. Окно для MCP
 
 Два окна одного проекта используют один `Project` и один `AgentManager`: оба показывают все задачи, бэкенд не знает, в каком окне открыта вкладка задачи. Поэтому `McpCallerSession.task_id` окно не выбирает. `Registry::window` (`crates/ide-host/src/mcp/mod.rs`) берёт окно проекта, в котором пользователь работал последним, по `Reports::most_recently_focused_first` (порядок обновляет `mcp_set_focused_editor`). Порядок не сбрасывается, когда фокус уходит в окно другого проекта или в другое приложение; закрытое окно из порядка убирается (`forget_window`). IPC не меняется.
 
-Сужение PR #10490 по просьбе мейнтейнера: #10475 решён в main через #10492 (`agentFallback`, `lastTextEditor()`, выделение из слота, перенос выделения в `fileMoves`). Эту часть реализации берём из main, наша (`contextEditor`, `lastTextTab`, `visible` из `slot.handle`, `selectionIfText`) из PR убрана. В PR остались: окно по последнему фокусу (`Registry::window`, `Reports::most_recently_focused_first`, без `focused_window`), поле `visible` в ответе `get_current_file` (считается как `!agent_fallback`, отдельного поля в `FocusedEditor` нет: два флага, которые должны совпадать, не нужны) и строка в `docs/{en,zh}/guide/mcp.mdx`. `activeFileVisible` и фильтр в `workspace.open-editors` не нужны: `Reports::focused` в main уже отбрасывает `agent_fallback`, активным файл за вкладкой чата не считается.
+Реализовано в `main` (PR #10490, #10492): окно по последнему фокусу (`Registry::window`, `Reports::most_recently_focused_first`), поле `visible` в ответе `get_current_file` (считается как `!agent_fallback`, отдельного поля в `FocusedEditor` нет: два флага, которые должны совпадать, не нужны) и строка в `docs/{en,zh}/guide/mcp.mdx`. `activeFileVisible` и фильтр в `workspace.open-editors` не нужны: `Reports::focused` отбрасывает `agent_fallback`, активным файл за вкладкой чата не считается.
 
 Ограничение: агент видит файл из окна, где пользователь последним работал, а не из окна своего чата. Если чат задачи открыт в одном окне проекта, а пользователь работает в другом, ответ будет про другое окно.
 
 ### 7. Что пока не сделано в сообщении
 
-- `AgentEntry::User` не хранит `editor`. Поэтому Resume и повтор неотправленного сообщения (`AgentPrompt { text, images, ..Default }`) поле теряют, как теряют и `files`; успешный steer не показывает чип в ленте. Поле в `AgentEntry::User` добавляем вместе с чипом в ленте (задача 4.4), там же восстановление при Resume.
+- `AgentEntry::User` не хранит `editor` (проверено по `main`: `crates/ide-agent/src/lib.rs`, места с `AgentPrompt { text, images, ..Default::default() }` около строк 3510, 3565, 3778). Поэтому Resume и повтор неотправленного сообщения поле теряют, как теряют и `files`. Поле в `AgentEntry::User` добавляем вместе с чипом в ленте (задача 4.4), там же восстановление при Resume.
 
 ## Крайние случаи
 
@@ -113,6 +118,6 @@ The user has src/parser/lexer.rs open in the editor (unsaved changes).
 
 ## Открытые вопросы
 
-1. Чип включён по умолчанию? Нужно решение мейнтейнера (`needs-decision`).
+1. Решено: чип включён по умолчанию (#10493, PR #10491), выключателя нет.
 2. Фильтр чувствительных файлов по шаблонам или без него.
 3. Исходники библиотек: показывать как «library source: <имя>» или пропускать.

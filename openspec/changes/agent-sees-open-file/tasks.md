@@ -1,16 +1,16 @@
-Задачи заводим, когда change берём в работу. До решения по открытому вопросу 1 из design.md (чип включён по умолчанию) группы 4 и 5 не начинаем. Вопрос задан мейнтейнеру в https://github.com/l0ng-ai/openidea/issues/10493, ответа пока нет.
+Состояние сверено с `upstream/main` (690566ede) после слияния PR #10490, #10491 и #10492. Чип включён по умолчанию (#10493). Незакрытые пункты: нет в `main`, решение о них за мейнтейнером и пользователем.
 
 ## 1. Последний текстовый редактор (src/editor)
 
-- [x] 1.1 Добавить `lastText` в `EditorRegistry` и `contextEditor()` в `src/editor/api.ts`. Проверка: `pnpm typecheck` → без ошибок.
-- [x] 1.2 Обновлять `lastText` в `setActiveSlot` и переносить его на видимую панель при закрытии вкладки в `src/editor/core/controller.ts`. Проверка: `pnpm vitest run src/editor/core` → новые тесты «вкладка чата не сбрасывает файл», «закрытие вкладки берёт соседнюю панель», «нет текстовых вкладок → null» проходят.
+- [x] 1.1 Последний текстовый редактор: в `main` это `lastTextEditor()` (PR #10492, `src/editor/core/controller.ts`), наши `lastText` и `contextEditor()` не вошли. Проверка: `pnpm typecheck` → без ошибок.
+- [x] 1.2 `lastTextTabId` обновляется при активации текстовой вкладки и сбрасывается при закрытии (`controller.ts`, тесты в `controller.test.ts`); перенос на соседнюю панель в `main` не искал. Проверка: `pnpm vitest run src/editor/core` → новые тесты «вкладка чата не сбрасывает файл», «закрытие вкладки берёт соседнюю панель», «нет текстовых вкладок → null» проходят.
 
 ## 2. Снимок и MCP-инструменты (crate ide-host)
 
-- [x] 2.1 В `src/features/mcp/index.ts` брать `contextEditor()` и передавать `visible`. Проверка: `pnpm vitest run src/features/mcp` → тест «активна вкладка чата → снимок с файлом и visible: false» проходит.
-- [x] 2.2 Добавить `visible` в `FocusedEditor` и в ответы `get_current_file` и `get_all_open_file_paths`, дополнить описание инструмента. Проверка: `cargo nextest run -p ide-host -E 'test(mcp)'` → тесты инструментов проходят.
-- [x] 2.3 Выбирать для инструментов редактора окно проекта, в котором пользователь работал последним (`Registry::window`, crate ide-host). Проверка: `cargo nextest run -p ide-host` → тест `editor_tools_answer_for_the_window_of_the_project_used_last` проходит.
-- [x] 2.4 Обновить `docs/en/guide/mcp.mdx` и `docs/zh/guide/mcp.mdx`: поле `visible` и ответ при открытом чате. Проверка: `npx mint broken-links` в `docs/` → без ошибок.
+- [x] 2.1 Снимок берёт последний текстовый редактор при активной вкладке чата. Сделано иначе: вместо `visible` фронтенд шлёт `agentFallback: true` (`src/features/mcp/index.ts`, тест `src/features/mcp/reporters.test.ts`).
+- [x] 2.2 `get_current_file` отдаёт `visible: !agent_fallback` (`crates/ide-host/src/mcp/editors.rs`), описание инструмента дополнено. Сделано иначе: отдельного поля `FocusedEditor.visible` и `activeFileVisible` в `get_all_open_file_paths` нет, `activeFilePath` пуст, пока файл за вкладкой чата (`Reports::focused`, `reports.rs`).
+- [x] 2.3 `Registry::window` выбирает окно по последнему фокусу (`crates/ide-host/src/mcp/mod.rs`, `Reports::most_recently_focused_first`); тест `editor_tools_answer_for_the_window_of_the_project_used_last` в `crates/ide-host/tests/integration/mcp.rs`.
+- [x] 2.4 Поле `visible` и ответ при открытом чате описаны в `docs/en/guide/mcp.mdx` (строка 111) и `docs/zh/guide/mcp.mdx` (строка 114).
 
 ## 3. Поле сообщения и блок для агента (crate ide-agent)
 
@@ -21,26 +21,26 @@
 
 ## 4. Чип в поле ввода (src/features/agents)
 
-- [ ] 4.1 Показывать чип открытого файла в `Composer.tsx` и не показывать его для виртуальных URI, файлов вне проектов, Restricted Mode и уже упомянутого файла. Проверка: `pnpm vitest run src/features/agents` → тесты на каждое условие проходят.
-- [ ] 4.2 Убрать чип кнопкой удаления, вернуть через **Add Context**, сбросить после отправки. Проверка: `pnpm vitest run src/features/agents` → тесты «убран → в сообщении нет editor», «следующее сообщение → чип снова есть» проходят.
-- [ ] 4.3 Заполнять `editor` в `toPrompt`/`promptOf`, не заполнять в автоматизациях. Проверка: `pnpm vitest run src/features/agents/agents.test.ts` → тест на поле в отправленном prompt проходит.
-- [ ] 4.4 Рисовать чип открытого файла в отправленном сообщении в ленте, нажатие открывает файл. Проверка: `pnpm vitest run src/features/agents` → тест сообщения с `editor` проходит.
-- [ ] 4.5 Добавить строки в `en.json` и `zh.json`. Проверка: `pnpm vitest run src/platform/locales/textCatalog.test.ts` → проходит.
-- [ ] 4.6 Обновить раздел «Context from the editor» в `docs/en/guide/agents.mdx` и `docs/zh/guide/agents.mdx`. Проверка: `npx mint broken-links` в `docs/` → без ошибок.
+- [ ] 4.1 Чип в `Composer.tsx` (`FileChip`) показывается, кроме виртуальных URI (`composerContext.ts`, `isVirtualUri`), файлов вне проектов (`referenceOf` без пути), задач-автоматизаций и редакторов сообщений (`edit:`), сообщений с `!` и слэш-команд. Нет в `main`: скрытие в Restricted Mode (`grep -n -i "trusted\|restricted" Composer.tsx composerContext.ts` по `upstream/main` — пусто) и скрытие, когда файл уже упомянут через `@` (не нашёл в `Composer.tsx`).
+- [ ] 4.2 Убрать чип можно кнопкой удаления и Backspace в пустом поле (`Composer.tsx`, `removeEditor`); тесты в `composerFolders.test.tsx`. Нет в `main`: пункта **Add Context**, возвращающего чип (`grep -n "removedEditor" src` по `upstream/main` — только кнопка и сброс при смене файла). Сделано иначе: после отправки чип остаётся убранным, пока не сменится файл (`store.ts`, `clearSubmittedComposer`), а не возвращается в следующем сообщении.
+- [x] 4.3 `editor` заполняет `outgoingPrompt` через `editorContext(key)` (`src/features/agents/store.ts`, `composerContext.ts`); автоматизации: `editor: None` (`crates/ide-host/src/mcp/automations.rs`), отложенные ходы отбрасывает `Task::editor_note` (`crates/ide-agent/src/lib.rs`, тест `scheduled_turns_omit_editor_context`). Тест на поле в prompt — `composerFolders.test.tsx`, не `agents.test.ts`.
+- [ ] 4.4 Чип открытого файла в отправленном сообщении в ленте. Нет в `main`: `grep -n "editor" src/features/agents/session/messages.tsx` по `upstream/main` — пусто, `AgentEntry::User` поля `editor` не хранит.
+- [x] 4.5 Строка «Remove Open File» есть в `src/platform/locales/text/en.json` и `zh.json`. Других строк нет, потому что нет остального UI (4.2, 4.4, 5.1).
+- [ ] 4.6 Раздел «Context from the editor» в `docs/en/guide/agents.mdx` (строка 119) и `docs/zh/guide/agents.mdx` (строка 119) про открытый файл не говорит (последний коммит #10228, до #10491). Нет в `main`.
 
 ## 5. Настройка (src/features/agents)
 
-- [ ] 5.1 Добавить `agents.includeOpenFile` в **Settings › Agents › General**, по умолчанию `true`. Проверка: `pnpm vitest run src/features/agents` → тест «настройка выключена → чипа нет и editor не заполняется» проходит.
+- [ ] 5.1 Настройка `agents.includeOpenFile`. Нет в `main`: `git grep -i includeOpenFile upstream/main` — пусто. Мейнтейнер включил чип по умолчанию без выключателя; решение — оставить так или просить настройку.
 
 ## 6. Проверка в приложении
 
-- [ ] 6.1 Открыть файл, открыть чат вкладкой, спросить агента «какой файл у меня открыт?». Проверка: через `.agents/skills/verify` агент называет файл, скриншот приложен к PR.
-- [ ] 6.2 Проверить чип в Islands Light и Islands Dark и на узком окне. Проверка: скриншоты трёх состояний, длинное имя файла не ломает строку чипов, фокус с клавиатуры виден, у кнопки удаления есть `aria-label` и подсказка.
-- [ ] 6.3 С включённым MCP-сервером вызвать `get_current_file` из задачи при активной вкладке чата. Проверка: ответ содержит файл и `visible: false`.
-- [ ] 6.4 Прогнать e2e агентов. Проверка: `pnpm e2e` для фичи агентов → проходит.
+- [ ] 6.1 Спросить агента «какой файл у меня открыт?». Не выполнялось, доказательств в `main` нет.
+- [ ] 6.2 Чип в Islands Light и Islands Dark и на узком окне. Не выполнялось, скриншотов в репо нет.
+- [ ] 6.3 `get_current_file` при активной вкладке чата с включённым MCP: ответ `visible: false`. Не выполнялось; на уровне кода покрыто тестами `crates/ide-host/tests/integration/mcp.rs` и `reporters.test.ts`.
+- [ ] 6.4 e2e агентов. В `main` добавлен `e2e/agentComposerSendAfterSendToAgent.spec.ts` (+22 строки); прогон `pnpm e2e` не выполнялся.
 
 ## 7. Завершение
 
-- [ ] 7.1 Сверить `specs/agent-editor-context/spec.md` с тем, что получилось после apply: формулировки, имя настройки, поля MCP-ответа. Проверка: `openspec validate agent-sees-open-file` → valid, расхождений со сделанным нет.
-- [ ] 7.2 Убрать из deltas историю («было → стало»), имена changes и пути к файлам. Проверка: `grep -n "было\|раньше\|прежн" openspec/changes/agent-sees-open-file/specs -r` → пусто.
-- [ ] 7.3 Перед archive убедиться, что в tasks.md нет `[ ]`. Проверка: `grep -n "\[ \]" openspec/changes/agent-sees-open-file/tasks.md` → пусто.
+- [x] 7.1 `specs/agent-editor-context/spec.md` сверена с кодом `main`: убраны чип в ленте, настройка, **Add Context**, Restricted Mode, «уже упомянут», `activeFileVisible`; добавлены `visible` для агента, Backspace, слэш-команды, `activeFilePath`. `openspec validate agent-sees-open-file --strict` проходит.
+- [x] 7.2 В deltas нет истории, имён changes и путей к файлам. Проверка: `grep -n "было\|раньше\|прежн" openspec/changes/agent-sees-open-file/specs -r` — пусто.
+- [ ] 7.3 Перед archive в tasks.md не должно остаться `[ ]`. Остались 4.1, 4.2, 4.4, 4.6, 5.1, 6.1-6.4: решение пользователя, архивировать с остатком или оставить открытым.
