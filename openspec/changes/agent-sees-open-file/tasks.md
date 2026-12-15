@@ -9,7 +9,7 @@
 
 - [x] 2.1 В `src/features/mcp/index.ts` брать `contextEditor()` и передавать `visible`. Проверка: `pnpm vitest run src/features/mcp` → тест «активна вкладка чата → снимок с файлом и visible: false» проходит.
 - [x] 2.2 Добавить `visible` в `FocusedEditor` и в ответы `get_current_file` и `get_all_open_file_paths`, дополнить описание инструмента. Проверка: `cargo nextest run -p ide-host -E 'test(mcp)'` → тесты инструментов проходят.
-- [ ] 2.3 Добавить `task_id` в `McpCallerSession` (crate ide-agent) и выбирать окно задачи в `call_from` (crate ide-host). Проверка: `cargo nextest run -p ide-host` → интеграционный тест «два окна проекта, ответ про окно задачи» проходит.
+- [x] 2.3 Выбирать для инструментов редактора окно проекта, в котором пользователь работал последним (`Registry::window`, crate ide-host). Проверка: `cargo nextest run -p ide-host` → тест `editor_tools_answer_for_the_window_of_the_project_used_last` проходит.
 - [x] 2.4 Обновить `docs/en/guide/mcp.mdx` и `docs/zh/guide/mcp.mdx`: поле `visible` и ответ при открытом чате. Проверка: `npx mint broken-links` в `docs/` → без ошибок.
 
 ## 3. Поле сообщения и блок для агента (crate ide-agent)

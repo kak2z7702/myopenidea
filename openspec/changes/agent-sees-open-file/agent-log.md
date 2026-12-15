@@ -26,3 +26,25 @@
 - Проверки: `pnpm gen:bindings` - `git diff --stat src/bindings.ts`: +24 строки, только `EditorContext` и поле `editor` (specta разворачивает его в трёх местах с AgentPrompt); `cargo nextest run -p ide-agent -E 'test(editor_context)'` - 7 из 7; `-E 'test(native_)'` - по одному тесту на Claude, Codex, Copilot проходят; `cargo nextest run -p ide-agent` - 782 из 782; `cargo clippy -p ide-agent -p ide-host --all-targets -- -D warnings` - чисто; `cargo nextest run -p ide-host --no-fail-fast` - 1960 из 1961 (упал `mcp_secrets::a_projects_own_values_stay_in_its_file`, отдельно 3 из 3 проходят; тот же класс флака, что на ветке PR 1); `pnpm typecheck`, `pnpm format:check`, `pnpm knip`, `pnpm lint` - без ошибок; `textCatalog.test.ts` проходит (строки не менялись).
 - Отклонения от design: (1) блок не добавляется к сообщению, которое начинается с `/` (слэш-команда уходит как набрана, agent runs it): иначе блок мог бы сломать распознавание команды; (2) при `visible: false` текст блока другой: «The user last had X open in the editor; another tab is shown now.»; (3) `blocks()` принимает готовый текст блока третьим аргументом, путь считает `content()` по `cwd` и `project_root` задачи; (4) `#[allow(clippy::result_large_err)]` на `steer`: `AgentPrompt` с новым полем достиг лимита 128 байт.
 - Адаптеры: Claude, Codex и Copilot код не менялся, text-блоки они и так передают как текст; добавлены тесты на это.
+
+## Разбор находок ревью (после групп 1-3)
+
+Задача 2.3 сделана по решению пользователя: окно проекта, где пользователь работал последним (без изменений IPC). Нашли: `Registry::window` сортировал по `focused_window()` (последнее окно среди всех проектов), при фокусе в окне другого проекта порядок был по имени; `Reports::most_recently_focused_first` уже хранил порядок и забывал закрытые окна. Теперь `window()` использует его, `focused_window()` и поле `State.focused` удалены. Тест: `editor_tools_answer_for_the_window_of_the_project_used_last` (падал до правки).
+
+PR 1 (ветка feat/agent-sees-open-file-mcp, коммит 3c31a1bed):
+
+- 1 (контекст не пересчитывается при монтировании соседа): воспроизведено (`contextEditor.test.ts` «hands over to a neighbour that was hidden, once it mounts»); исправлено (`controller.ts` `onMounted`).
+- 2 (= 2.3): воспроизведено, исправлено (`mcp/mod.rs` `window`).
+- 3 (workspace.open-editors считает скрытый файл активным): воспроизведено (`plugin_workbench::window_editor_reports_use_document_language_dirty_state_and_focus`, расширен); исправлено (`plugins/api/workspace.rs` `open_editors`: `filter(|e| e.visible)`).
+- 4 (untitled после Save As): воспроизведено (`untitled.test.ts` «gives the last text editor the saved path while its tab is hidden»; при скрытой вкладке `lastText` держал старый ctx с URI untitled); исправлено (`model/document.ts`, обновление `lastText` при Save As).
+- 5 (после stop() остаётся handle): воспроизведено (`contextEditor.test.ts` «forgets the editor when the controller stops»); исправлено (`controller.ts` `stop`).
+
+PR 2 (ветка feat/agent-sees-open-file-prompt, коммит 05601c3ff):
+
+- 1 (путь без экранирования): воспроизведено (`editor_context_path_cannot_close_the_block_or_start_a_line`); исправлено (`ide-agent/src/lib.rs` `editor_context_text`: `<`, `>`, `&`, управляющие символы).
+- 2 (Resume теряет editor): не исправлено, отложено: `AgentEntry::User` поля не имеет, Resume так же не восстанавливает `files`; поле нужно ленте (4.4), добавляем там. Записано в design.md (п. 7). Тест не писал.
+- 3 (старая задача без project_root): воспроизведено (`editor_context_of_an_old_task_without_project_root_still_maps_into_the_worktree`); исправлено (`content()`: запасной корень `shared.paths.project_root`).
+- 4 (файл вне проектов задачи): спека требует, чтобы агент не получал такой файл; фильтр фронтенда (4.1) остаётся, но бэкенд тоже не отправляет. Воспроизведено (`editor_context_of_a_file_outside_the_task_projects_is_not_sent`); исправлено (`content()`: корни = cwd, project_root и `workspace_roots`).
+- 5 (любой `/` = команда): воспроизведено (`editor_context_only_a_command_word_makes_a_slash_command`); исправлено (`editor_context_note`).
+- 6 (`\` на Unix): воспроизведено (`editor_context_keeps_a_backslash_of_a_unix_file_name`); исправлено (`to_ipc`).
+- 7 (`exists()`, синхронный вызов): воспроизведено (`editor_context_a_directory_in_the_worktree_is_not_the_file`); исправлено (`is_file()`, вызов в `spawn_blocking`).
