@@ -48,3 +48,40 @@ PR 2 (ветка feat/agent-sees-open-file-prompt, коммит 05601c3ff):
 - 5 (любой `/` = команда): воспроизведено (`editor_context_only_a_command_word_makes_a_slash_command`); исправлено (`editor_context_note`).
 - 6 (`\` на Unix): воспроизведено (`editor_context_keeps_a_backslash_of_a_unix_file_name`); исправлено (`to_ipc`).
 - 7 (`exists()`, синхронный вызов): воспроизведено (`editor_context_a_directory_in_the_worktree_is_not_the_file`); исправлено (`is_file()`, вызов в `spawn_blocking`).
+
+## Обновление от upstream/main и идеи из #10492 (ветка feat/agent-sees-open-file-mcp)
+
+Merge-коммит 235c69ff1 (upstream/main a0b0c906c, без rebase). Конфликты: `docs/en/guide/mcp.mdx` и `docs/zh/guide/mcp.mdx`, одна и та же строка про `paths`; взята строка upstream (с `get_type_hierarchy`), нашу строку про `get_current_file` / `visible` оставили следом. `src/bindings.ts` слился без конфликтов, `pnpm gen:bindings` не нужен (типы не менялись).
+
+Перенесено из #10492 (идеи, код не копировали; в сообщении коммита «Idea from #10492»):
+
+- a) Выделение читаем из живого слота. Реестр хранит не handle, а `lastTextTab` (id вкладки); `contextEditor()` отдаёт `{ path, state, visible }`, состояние последнего редактора берёт у контроллера через `_provideTextTabContext` (`slot.currentState()`, `slot.model.path`). Handle с `view` больше не хранится, поэтому хак в `DocModel` для Save As убран (путь берётся из модели). Флаг `visible` остался: `!!slot.handle`. Это закрывает замечание (d): после remount скрытой вкладки `visible` снова true (раньше handle был старым объектом и `editors.has` давал false).
+- b) Перенос выделения при rename/move: `fileMoves.ts` запоминает выделение `contextEditor()` до переноса и передаёт в `openFile` нового пути. Тест `keeps the selection the agent sees when its file is renamed under an agent tab` падает без правки (from 0 вместо 1).
+- Сознательно не переносили: поле `agentFallback` и правку Rust (`current()`/`focused()`): у нас свой контракт, `visible` и `activeFileVisible`, с запретом `focused` для скрытого файла уже сделан раньше; метод `lastTextEditor` в `EditorService` и `onOpenTabsChange` в mcp-фиче: хватает подписки на реестр (`lastTextTab` меняется там же), а `contextEditor()` из `api.ts` не требует расширения публичного сервиса.
+
+Пути закрытия и remount (`contextEditor.test.ts`, блок «closing and remounting paths»; тесты писались сначала на старом коде):
+
+| Путь                                                                                  | Результат                                                                                                                            |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| remount того же слота под открытым чатом, затем `visible`                             | воспроизведено (visible false), исправлено                                                                                           |
+| выделение, заданное скрытой вкладке с уничтоженным view (`unmount(false)` + `reveal`) | воспроизведено (старый view отдавал 0), исправлено чтением из слота                                                                  |
+| `closePath` последнего текстового таба                                                | нет дефекта                                                                                                                          |
+| `closeInput`                                                                          | нет дефекта                                                                                                                          |
+| `closeOthers` (остаётся только чат)                                                   | нет дефекта                                                                                                                          |
+| `closeAll` панели                                                                     | нет дефекта                                                                                                                          |
+| закрытие панели (`unsplit`) с файлом                                                  | нет дефекта                                                                                                                          |
+| смена проекта без `stop()`                                                            | нет дефекта (вкладки заменяются, `onTabsChanged` сбрасывает)                                                                         |
+| rename через `fileMoves`                                                              | воспроизведено (выделение терялось), исправлено                                                                                      |
+| сплиты: передача соседу при закрытии вкладки                                          | покрыто прежними тестами; передача теперь по id вкладки, сосед виден сразу (`visible: false` до монтирования), прежний тест обновлён |
+
+Находки аудита путей закрытия (отчёт Astra, проверены по коду и тестами):
+
+| №   | Находка                                                                               | Результат                                                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | повторный mount того же tabId оставляет старый handle (в т.ч. после Save As untitled) | воспроизведено на старой модели (visible false); исправлено переходом на tabId; тест Save As после remount в `untitled.test.ts` проходит                           |
+| 2   | в `lastText` уничтоженный view (вытеснение из кеша 8 видов)                           | воспроизведено (старый view отдавал устаревшее выделение); исправлено чтением из слота; тест на вытеснение в `contextEditor.test.ts`                               |
+| 3   | путь закрытой вкладки через симлинк                                                   | воспроизведено уже на новой модели (`/p/lib/a.ts` вместо `/p/app/a.ts`); исправлено: путь вкладки (`tabPath`) в провайдере контроллера и в ветке `active`          |
+| 4   | `openFiles` устаревает после закрытия фоновой вкладки без слота                       | воспроизведено (тест в `reporters.test.ts` падал без подписки); исправлено подпиской `editorService().onOpenTabsChange` в `features/mcp/index.ts`                  |
+| 5   | промежуточный disposed handle при массовом закрытии                                   | нет дефекта: слот удаляется из `slots` до `dispose()`, провайдер для него отдаёт null; тест `never offers the context of a slot that is already disposed` проходит |
+
+Результаты: `pnpm typecheck`, `pnpm lint` (0 ошибок), `pnpm format:check`, `pnpm knip` чисто; `pnpm vitest run src/editor/core src/features/mcp src/editor/fileMoves.test.ts` 3104 из 3105 (упал флак `cm/angular/inline.test.ts`, отдельно 34 из 34; в последнем прогоне 3109 из 3110, флак `cm/svelte` отдельно 93 из 93); `npx mint broken-links` без ошибок. `cargo fmt --all`, `cargo clippy -p ide-host --all-targets -- -D warnings` чисто. Коммит f157d037e. Rust-код на этом шаге не менялся; `cargo nextest run -p ide-host --no-fail-fast` 1996 из 1997 (флак `mcp_secrets::user_server_values_stay_out_of_the_user_settings`, отдельно 3 из 3).
