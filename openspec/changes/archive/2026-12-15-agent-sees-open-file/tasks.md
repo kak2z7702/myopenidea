@@ -1,4 +1,4 @@
-Состояние сверено с `upstream/main` (690566ede) после слияния PR #10490, #10491 и #10492. Чип включён по умолчанию (#10493). Незакрытые пункты: нет в `main`, решение о них за мейнтейнером и пользователем.
+Состояние сверено с `upstream/main` (690566ede) после слияния PR #10490, #10491 и #10492. Чип включён по умолчанию (#10493). Пункты, которых нет в `main`, перенесены в `agent-open-file-followups` или отклонены решением мейнтейнера.
 
 ## 1. Последний текстовый редактор (src/editor)
 
@@ -21,26 +21,26 @@
 
 ## 4. Чип в поле ввода (src/features/agents)
 
-- [ ] 4.1 Чип в `Composer.tsx` (`FileChip`) показывается, кроме виртуальных URI (`composerContext.ts`, `isVirtualUri`), файлов вне проектов (`referenceOf` без пути), задач-автоматизаций и редакторов сообщений (`edit:`), сообщений с `!` и слэш-команд. Нет в `main`: скрытие в Restricted Mode (`grep -n -i "trusted\|restricted" Composer.tsx composerContext.ts` по `upstream/main` — пусто) и скрытие, когда файл уже упомянут через `@` (не нашёл в `Composer.tsx`).
-- [ ] 4.2 Убрать чип можно кнопкой удаления и Backspace в пустом поле (`Composer.tsx`, `removeEditor`); тесты в `composerFolders.test.tsx`. Нет в `main`: пункта **Add Context**, возвращающего чип (`grep -n "removedEditor" src` по `upstream/main` — только кнопка и сброс при смене файла). Сделано иначе: после отправки чип остаётся убранным, пока не сменится файл (`store.ts`, `clearSubmittedComposer`), а не возвращается в следующем сообщении.
+- [x] 4.1 Чип в `Composer.tsx` (`FileChip`) показывается, кроме виртуальных URI (`composerContext.ts`, `isVirtualUri`), файлов вне проектов (`referenceOf` без пути), задач-автоматизаций и редакторов сообщений (`edit:`), сообщений с `!` и слэш-команд. Скрытие в Restricted Mode: перенесено в `agent-open-file-followups` (вопрос; `agent_prompt` требует доверия, путь наружу не уходит). Скрытие, когда файл уже упомянут через `@`: не берём — решение мейнтейнера, #10493.
+- [x] 4.2 Убрать чип можно кнопкой удаления и Backspace в пустом поле (`Composer.tsx`, `removeEditor`); тесты в `composerFolders.test.tsx`. Пункт **Add Context**: не берём — решение мейнтейнера, #10493. Сделано иначе: после отправки чип остаётся убранным, пока не сменится файл (`store.ts`, `clearSubmittedComposer`), а не возвращается в следующем сообщении.
 - [x] 4.3 `editor` заполняет `outgoingPrompt` через `editorContext(key)` (`src/features/agents/store.ts`, `composerContext.ts`); автоматизации: `editor: None` (`crates/ide-host/src/mcp/automations.rs`), отложенные ходы отбрасывает `Task::editor_note` (`crates/ide-agent/src/lib.rs`, тест `scheduled_turns_omit_editor_context`). Тест на поле в prompt — `composerFolders.test.tsx`, не `agents.test.ts`.
-- [ ] 4.4 Чип открытого файла в отправленном сообщении в ленте. Нет в `main`: `grep -n "editor" src/features/agents/session/messages.tsx` по `upstream/main` — пусто, `AgentEntry::User` поля `editor` не хранит.
+- [x] 4.4 Чип открытого файла в отправленном сообщении в ленте: не берём — решение мейнтейнера, #10493. Поле `editor` в `AgentEntry::User` ради Resume: перенесено в `agent-open-file-followups`.
 - [x] 4.5 Строка «Remove Open File» есть в `src/platform/locales/text/en.json` и `zh.json`. Других строк нет, потому что нет остального UI (4.2, 4.4, 5.1).
-- [ ] 4.6 Раздел «Context from the editor» в `docs/en/guide/agents.mdx` (строка 119) и `docs/zh/guide/agents.mdx` (строка 119) про открытый файл не говорит (последний коммит #10228, до #10491). Нет в `main`.
+- [x] 4.6 Раздел «Context from the editor» в `docs/{en,zh}/guide/agents.mdx` про открытый файл: перенесено в `agent-open-file-followups`.
 
 ## 5. Настройка (src/features/agents)
 
-- [ ] 5.1 Настройка `agents.includeOpenFile`. Нет в `main`: `git grep -i includeOpenFile upstream/main` — пусто. Мейнтейнер включил чип по умолчанию без выключателя; решение — оставить так или просить настройку.
+- [x] 5.1 Настройка `agents.includeOpenFile`: не берём — решение мейнтейнера, #10493 (чип включён по умолчанию без выключателя).
 
 ## 6. Проверка в приложении
 
-- [ ] 6.1 Спросить агента «какой файл у меня открыт?». Не выполнялось, доказательств в `main` нет.
-- [ ] 6.2 Чип в Islands Light и Islands Dark и на узком окне. Не выполнялось, скриншотов в репо нет.
-- [ ] 6.3 `get_current_file` при активной вкладке чата с включённым MCP: ответ `visible: false`. Не выполнялось; на уровне кода покрыто тестами `crates/ide-host/tests/integration/mcp.rs` и `reporters.test.ts`.
-- [ ] 6.4 e2e агентов. В `main` добавлен `e2e/agentComposerSendAfterSendToAgent.spec.ts` (+22 строки); прогон `pnpm e2e` не выполнялся.
+- [x] 6.1 Спросить агента «какой файл у меня открыт?». Перенесено в `agent-open-file-followups`.
+- [x] 6.2 Чип в Islands Light и Islands Dark и на узком окне. Перенесено в `agent-open-file-followups`.
+- [x] 6.3 `get_current_file` при активной вкладке чата с включённым MCP: ответ `visible: false`. Перенесено в `agent-open-file-followups`; на уровне кода покрыто тестами `crates/ide-host/tests/integration/mcp.rs` и `reporters.test.ts`.
+- [x] 6.4 e2e агентов. В `main` добавлен `e2e/agentComposerSendAfterSendToAgent.spec.ts` (+22 строки); прогон перенесён в `agent-open-file-followups`.
 
 ## 7. Завершение
 
 - [x] 7.1 `specs/agent-editor-context/spec.md` сверена с кодом `main`: убраны чип в ленте, настройка, **Add Context**, Restricted Mode, «уже упомянут», `activeFileVisible`; добавлены `visible` для агента, Backspace, слэш-команды, `activeFilePath`. `openspec validate agent-sees-open-file --strict` проходит.
 - [x] 7.2 В deltas нет истории, имён changes и путей к файлам. Проверка: `grep -n "было\|раньше\|прежн" openspec/changes/agent-sees-open-file/specs -r` — пусто.
-- [ ] 7.3 Перед archive в tasks.md не должно остаться `[ ]`. Остались 4.1, 4.2, 4.4, 4.6, 5.1, 6.1-6.4: решение пользователя, архивировать с остатком или оставить открытым.
+- [x] 7.3 Незакрытых пунктов нет: остаток перенесён в `agent-open-file-followups` (Resume, Restricted Mode, документация, проверка в приложении) или отклонён решением мейнтейнера (#10493).
