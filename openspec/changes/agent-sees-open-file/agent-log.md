@@ -85,3 +85,9 @@ Merge-коммит 235c69ff1 (upstream/main a0b0c906c, без rebase). Конф�
 | 5   | промежуточный disposed handle при массовом закрытии                                   | нет дефекта: слот удаляется из `slots` до `dispose()`, провайдер для него отдаёт null; тест `never offers the context of a slot that is already disposed` проходит |
 
 Результаты: `pnpm typecheck`, `pnpm lint` (0 ошибок), `pnpm format:check`, `pnpm knip` чисто; `pnpm vitest run src/editor/core src/features/mcp src/editor/fileMoves.test.ts` 3104 из 3105 (упал флак `cm/angular/inline.test.ts`, отдельно 34 из 34; в последнем прогоне 3109 из 3110, флак `cm/svelte` отдельно 93 из 93); `npx mint broken-links` без ошибок. `cargo fmt --all`, `cargo clippy -p ide-host --all-targets -- -D warnings` чисто. Коммит f157d037e. Rust-код на этом шаге не менялся; `cargo nextest run -p ide-host --no-fail-fast` 1996 из 1997 (флак `mcp_secrets::user_server_values_stay_out_of_the_user_settings`, отдельно 3 из 3).
+
+## Правка ревью: контекст агента при переносе файлов (коммит 158ed2aa7 на feat/agent-sees-open-file-mcp)
+
+- Дефект 1 (выделение съезжает, если рефакторинг правит сам файл): воспроизведён тестом. Текст документа сохраняется до `run()`, в `openFile` добавлена опция `selectionIfText`: выделение применяется, только если текст переоткрытого файла равен сохранённому.
+- Дефект 2 (контекстом становится последний переоткрытый файл папки): воспроизведён тестом (dir/a.ts, dir/b.ts, контекст a.ts, rename dir). Файл контекста теперь переоткрывается последним, вкладка чата остаётся активной.
+- Прогнано: vitest fileMoves + contextEditor + features/mcp (54 теста), typecheck, lint, format:check, knip. Оба новых теста падают без правки fileMoves.ts.
