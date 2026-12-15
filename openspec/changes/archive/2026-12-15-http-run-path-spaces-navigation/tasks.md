@@ -22,5 +22,5 @@
 
 ## 4. Сверка deltas
 
-- [ ] 4.1 Сверить `specs/http-import-run/spec.md` с итогами apply и убрать из MODIFIED историю. Проверка: `openspec validate http-run-path-spaces-navigation --strict` → valid.
-- [ ] 4.2 Проверить, что фраза про `⌘`-клик в `docs/en/guide/http-client.mdx` и `docs/zh/guide/http-client.mdx` не стала неверной. Проверка: `grep -n "click" docs/en/guide/http-client.mdx` → описание по-прежнему верно.
+- [x] 4.1 Сверить `specs/http-import-run/spec.md` с итогами apply и убрать из MODIFIED историю. Проверка: `openspec validate http-run-path-spaces-navigation --strict` → valid.
+- [x] 4.2 Проверить, что фраза про `⌘`-клик в `docs/en/guide/http-client.mdx` и `docs/zh/guide/http-client.mdx` не стала неверной. Проверка: `grep -n "click" docs/en/guide/http-client.mdx` → описание по-прежнему верно. Правка не нужна, фразы en и zh сверены.
