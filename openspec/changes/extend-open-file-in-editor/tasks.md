@@ -40,3 +40,10 @@
 
 - [x] 6.1 Сверить `specs/agent-file-opening/spec.md` с тем, что сделано (умолчания, формат ответа, Restricted Mode), и убрать историю. Проверка: `openspec validate extend-open-file-in-editor --strict` → valid; `grep -n "раньше\|как прежде\|было" openspec/changes/extend-open-file-in-editor/specs/agent-file-opening/spec.md` → пусто.
 - [ ] 6.2 Перед archive нет открытых задач и пометок «не проверено». Проверка: `grep -n "\[ \]\|не проверено" openspec/changes/extend-open-file-in-editor/tasks.md` → пусто.
+
+## 7. Правки после ревью
+
+- [x] 7.1 Убрать допуск `endLine` = число строк + 1; конец последней строки — её номер и большой `endColumn`. Проверка: `cargo nextest run -p ide-host --test integration open_file` → `open_file_in_editor_reports_the_selection_the_editor_keeps` проходит.
+- [x] 7.2 Окно отвечает ошибкой, если файл не попал во вкладку (отменённое превью). Проверка: `pnpm vitest run src/features/mcp` → тест «ends without a tab» падал до правки и проходит после.
+- [x] 7.3 `selection` в ответе зажимается по тексту файла, для файла без текста его нет; число строк — по более длинному из буфера и диска; `focus: null` — ошибка. Проверка: те же тесты `open_file_*`.
+- [x] 7.4 Ограничение окна старой сборки записано в design.md и в docs (en, zh); формулировки про панель и необязательные `alreadyOpen`/`preview` поправлены. Проверка: `cd docs && npx mint broken-links`.
