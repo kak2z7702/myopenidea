@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-21
+# skip_specs не ставим: спек на Find in Files нет, спека молчит о том, куда идут стрелки
+# после клика по результату. Delta — ADDED requirement в новой capability find-in-files-keyboard.
