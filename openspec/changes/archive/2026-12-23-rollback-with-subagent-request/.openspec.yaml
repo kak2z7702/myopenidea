@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-23
+# skip_specs не ставим: в agent-subagent-sessions нет scenario про откат, пока дочерний агент ждёт разрешения.
+# Delta — ADDED requirement, его первый scenario воспроизводит баг.

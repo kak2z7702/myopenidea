@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-22
+# skip_specs не ставим: спека молчит о дочернем агенте, запущенном до сжатия контекста или до отката хода
+# и продолженном в новом процессе. ADDED requirement в agent-subagent-sessions.

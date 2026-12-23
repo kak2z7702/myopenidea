@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-22
+# skip_specs не ставим: в agent-subagent-sessions нет scenario про откат хода, показать нарушенный нельзя.
+# Delta — ADDED requirement со scenarios, которые воспроизводят баг.
