@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-22
+# Только proposal: change ещё не взяли в работу. skip_specs не ставим: спека agent-subagent-sessions
+# молчит об импорте чужой сессии, при взятии в работу нужна delta.
