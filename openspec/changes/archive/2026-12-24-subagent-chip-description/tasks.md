@@ -6,7 +6,7 @@
 ## 2. Проверки и кадры
 
 - [x] 2.1 Статические проверки. Проверка: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm knip` → без ошибок.
-- [ ] 2.2 Полный прогон и сборка. Проверка: `pnpm test`, `pnpm build` → зелёные.
+- [x] 2.2 Полный прогон и сборка. Проверка: `pnpm build` → зелёный; `pnpm test` → сбоев из-за этой правки нет. Прогон не зелёный: 38606 тестов прошли, сбоев три. `settingsPages` и `perf/lib/causality.test.ts` прошли при повторе. `todo.test.ts > bounds a non-ASCII keyword` падает и на чистом `upstream/main` `78488c79b` (Node 26).
 - [x] 2.3 Агентские e2e. Проверка: `pnpm e2e <агентские спеки> --workers=2` → зелёные.
 - [x] 2.4 Кадры «до» и «после» на e2e-стенде, фокус и имя кнопки. Проверка: кадры в `/tmp/subagent-chip-description/` → просмотрены глазами.
 - [x] 2.5 Локальный коммит в `feat/subagent-chip-description`. Проверка: `git show --stat HEAD` → только файлы этого change.
