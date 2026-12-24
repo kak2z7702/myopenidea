@@ -42,9 +42,9 @@ Crate: `ide-agent`. Это PR 3 в `l0ng-ai/openidea`, один на весь ch
 
 ## 5. Закрытие, после слияния PR 3
 
-- [ ] 5.1 Архивировать после `agents-always-show-subagents`: там requirement «Запрос разрешения от дочернего агента» с оговоркой «контекст с его запуска не сжимался». Добавить в эту delta его MODIFIED без оговорки. Проверка: `openspec validate persist-claude-subagent-link --strict` → без ошибок, `rg -n 'не сжимался' openspec/specs` после архива → пусто.
+- [x] 5.1 Архивировать после `agents-always-show-subagents`: там requirement «Запрос разрешения от дочернего агента» с оговоркой «контекст с его запуска не сжимался». Добавить в эту delta его MODIFIED без оговорки. Проверка: `openspec validate persist-claude-subagent-link --strict` → без ошибок, `rg -n 'не сжимался' openspec/specs` после архива → пусто.
 - [x] 5.2 Сверить delta с итогом, истории в ней нет. Проверка: `cargo nextest run -p ide-agent` на `upstream/main` с PR 3 → зелёный; `rg -n '\[ \]' tasks.md` → осталась только эта группа.
 
 Итог 5.2: `cargo nextest run -p ide-agent --no-fail-fast` на `upstream/main` `624a706c5` (23.12.2026): `1056 tests run: 1056 passed, 6 skipped`.
 
-Почему 5.1 не закрыта: change архивировали раньше `agents-always-show-subagents`, его PR #12267 ещё открыт. Requirement «Запрос разрешения от дочернего агента» в `openspec/specs` пока нет, и MODIFIED на него сделать нельзя. Оговорку «контекст с его запуска не сжимался» нужно убрать в delta самого `agents-always-show-subagents` перед его архивом: там она стоит в двух сценариях, про перезапуск IDE и про простой.
+Итог 5.1: этот change ушёл в архив раньше `agents-always-show-subagents`, поэтому MODIFIED не понадобился. Оговорку убрали в delta самого `agents-always-show-subagents` перед его архивом 24.12.2026. Поиск из проверки находит одну строку в requirement «Совместимость сохранённых дочерних агентов». Это другое ограничение, оно верное: в задаче прошлой версии связка есть только в транскрипте.

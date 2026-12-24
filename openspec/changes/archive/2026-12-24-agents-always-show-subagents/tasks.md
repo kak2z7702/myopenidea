@@ -42,6 +42,8 @@ Apply идёт подряд, ответов пользователя не ждё
 
 ## 5. PR 2: worktree, состояние до правки
 
+Группы 5–8 сделаны, но не приняты: #12267 закрыт без слияния 24.12.2026. Отметки ниже значат, что работа выполнена в ветке `feat/finished-subagents-list`. В `upstream/main` её нет.
+
 Начинаем, когда группы 1–4 закончены. Слияния PR 1 не ждём.
 
 - [x] 5.1 Создать worktree: `git worktree add --no-track -b feat/finished-subagents-list /Users/alex/GolandProjects/myopenidea/.worktrees/finished-subagents-list upstream/main`, в нём `pnpm install`. Проверка: `git -C <worktree> branch --show-current` → `feat/finished-subagents-list`, `git -C <worktree> branch -vv` → у ветки нет upstream.
@@ -69,7 +71,7 @@ Apply идёт подряд, ответов пользователя не ждё
 - [x] 8.4 В приложении через `verify` на живой задаче Claude: два субагента закончили, открыть обоих из списка с клавиатуры, записать экран или серию кадров. Проверка: запись есть, фокус виден на каждом шаге; приложение этого worktree остановлено.
 - [x] 8.5 Локальный коммит. Описание PR 2 из черновика в `proposal.md` с настоящими результатами — в `agent-log.md`, строка `Refs #9874`, без `Closes`. Проверка: `git branch --show-current` → `feat/finished-subagents-list`; `git status --short` → пусто; в описании не осталось мест в угловых скобках, кроме вложений, которые добавляет основная сессия.
 
-## 9. Закрытие, после слияния обоих PR
+## 9. Закрытие
 
-- [ ] 9.1 Сверить `specs/agent-subagent-sessions/spec.md` с итогом и ревью, в MODIFIED не оставить истории. Если размещение на ревью поменяли, поправить delta и `design.md`. Проверка: `openspec validate agents-always-show-subagents --strict` → без ошибок.
-- [ ] 9.2 Перед архивом прогнать crate части 1 на `upstream/main` с обоими PR. Проверка: `cargo nextest run -p ide-agent` → зелёный; `rg -n '\[ \]' tasks.md` → осталась только эта группа.
+- [x] 9.1 Сверить `specs/agent-subagent-sessions/spec.md` с итогом и ревью: требования про список завершённых убраны, оговорка про сжатие контекста снята, истории в MODIFIED нет. Проверка: `openspec validate agents-always-show-subagents --strict` → без ошибок.
+- [x] 9.2 Прогнать crate части 1 на `upstream/main` с влитым #12230. Проверка: `cargo nextest run -p ide-agent --no-fail-fast` на `624a706c5` (23.12.2026) → `1056 tests run: 1056 passed, 6 skipped`. 24.12.2026 прогон не повторяли.
