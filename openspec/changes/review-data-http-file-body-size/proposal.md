@@ -7,9 +7,9 @@
 Нашли при статическом ревью снимка `main`. Путь по коду подтверждён, память не замеряли.
 
 1. В запросе тело подключает файл: `< ./data/export.json`, текстовый файл UTF-8 на 500 МБ.
-2. Подготовка запроса создаёт `Budget::unlimited` (`crates/ide-http/src/lib.rs:235`). `fill_body` читает файл через `Budget::read` (`crates/ide-http/src/exec.rs:276-291`), а это `read_limited(path, u64::MAX)` (`crates/ide-http/src/budget.rs:82-84`). Лимита нет ни по бюджету, ни по размеру, все 500 МБ читаются в память.
+2. Подготовка запроса создаёт `Budget::unlimited` (`crates/ide-http/src/lib.rs:270`). `fill_body` читает файл через `Budget::read` (`crates/ide-http/src/exec.rs:264-315`), а это `read_limited(path, u64::MAX)` (`crates/ide-http/src/budget.rs:82-84`). Лимита нет ни по бюджету, ни по размеру, все 500 МБ читаются в память.
 3. `push_file` видит валидный UTF-8 и кладёт файл как текстовый кусок (`crates/ide-http/src/body.rs:33-38`). Бинарные файлы показываются строкой `< path`, а текстовые хранятся целиком.
-4. `RequestBody` сериализуется как `display()`, то есть с полным текстом (`body.rs:15-19, 57-69`). `request_to` на каждый шаг редиректа собирает новую копию тела через `body.to_bytes()` (`exec.rs:418-420`). `http_execute` клонирует весь `HttpExchange` для истории (`crates/ide-host/src/ops/http.rs:71-77`).
+4. `RequestBody` сериализуется как `display()`, то есть с полным текстом (`body.rs:15-19, 57-71`). `request_to` на каждый шаг редиректа собирает новую копию тела через `body.to_bytes()` (`exec.rs:476`). `http_execute` клонирует весь `HttpExchange` для истории (`crates/ide-host/src/ops/http.rs:139-145`).
 5. Здесь расходится: 500 МБ текста сериализуются дважды — в IPC-ответ для webview (`PreparedRequest.body`) и в JSON-файл истории в папке данных проекта, на каждый запуск, до 100 записей. Webview разбирает JSON-строку в 500 МБ.
 
 Где именно проблема: текст подключённого файла без ограничения попадает в то, что видит пользователь и что пишется в историю, хотя для отправки он нужен, а для показа нет.
@@ -33,8 +33,12 @@
 ## Открытые вопросы
 
 - Какой порог и сколько показывать? Навскидку 1 МБ и первые 64 КБ, но это решение по продукту, не проверяли, как это делает IntelliJ.
-- В рабочей копии есть соседний change `http-body-file-project-boundary` (на `main` его нет). Он про то, откуда можно читать файл `< file`: проверять, что итоговый путь внутри проекта, до чтения. Наш change про то, сколько прочитанного держим в памяти и пишем в UI и историю. Это не дубль: файл внутри проекта тоже может быть на 500 МБ, а запрет внешних путей объём не ограничивает. Пересекаются они по коду: оба правят `fill_body` (`exec.rs:276-291`) и чтение через `Budget::read`. Если делать оба, удобнее делать по очереди, сначала границу проекта, потом размер, чтобы не конфликтовать в одном месте.
+- Соседний change `http-body-file-project-boundary` — это открытый PR #10743 (одобрен, ждёт слияния). Он про то, откуда можно читать файл `< file`: проверять, что итоговый путь внутри проекта, до чтения. Наш change про то, сколько прочитанного держим в памяти и пишем в UI и историю. Это не дубль: файл внутри проекта тоже может быть на 500 МБ, а запрет внешних путей объём не ограничивает. Пересекаются они по коду: оба правят `fill_body` (`exec.rs:264-315`) и чтение через `Budget::read`. Если делать оба, удобнее делать по очереди, сначала границу проекта, потом размер, чтобы не конфликтовать в одном месте.
 - Потоковая отправка ломает повтор тела при редиректе 307/308 (поток нельзя перечитать). Нужно либо перечитывать файл на каждом шаге, либо для больших файлов не повторять тело. Не прорабатывали.
+
+## Сверка 2026-12-22
+
+Живо, польза низкая или средняя: файлы на сотни мегабайт в теле запроса редки, но и на десятках мегабайт каждый запуск пишет полную копию в историю, до 100 записей. Сверяли по upstream/main 87f5a2882, память не замеряли. Начинать после слияния PR #10743: он переписывает `fill_body` и `tests/file_body.rs`.
 
 ## Текст для GitHub issue
 
@@ -47,9 +51,9 @@ A request body that includes a UTF-8 file (`< ./data.json`) reads the whole file
 **Mechanism**
 
 1. A request has `< ./data/export.json`, a 500 MB UTF-8 file.
-2. Preparation uses `Budget::unlimited` (`crates/ide-http/src/lib.rs:235`); `fill_body` (`crates/ide-http/src/exec.rs:276-291`) calls `Budget::read` = `read_limited(path, u64::MAX)` (`crates/ide-http/src/budget.rs:82-84`). The whole file is read.
+2. Preparation uses `Budget::unlimited` (`crates/ide-http/src/lib.rs:270`); `fill_body` (`crates/ide-http/src/exec.rs:264-315`) calls `Budget::read` = `read_limited(path, u64::MAX)` (`crates/ide-http/src/budget.rs:82-84`). The whole file is read.
 3. `push_file` stores valid UTF-8 as a text chunk (`crates/ide-http/src/body.rs:33-38`).
-4. `RequestBody` serialises as `display()`, which includes the full text (`body.rs:15-19, 57-69`). `request_to` builds a fresh `Vec` via `body.to_bytes()` for each redirect hop (`exec.rs:418-420`). `http_execute` clones the whole `HttpExchange` for history (`crates/ide-host/src/ops/http.rs:71-77`).
+4. `RequestBody` serialises as `display()`, which includes the full text (`body.rs:15-19, 57-71`). `request_to` builds a fresh `Vec` via `body.to_bytes()` for each redirect hop (`exec.rs:476`). `http_execute` clones the whole `HttpExchange` for history (`crates/ide-host/src/ops/http.rs:139-145`).
 5. The 500 MB text goes into the IPC response (`PreparedRequest.body`) and into the history JSON on disk for every run; the webview parses a 500 MB JSON string.
 
 **Expected vs actual**

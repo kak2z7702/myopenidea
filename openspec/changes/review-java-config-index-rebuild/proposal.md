@@ -4,7 +4,7 @@
 
 ## Проблема
 
-1. Пользователь делает Ctrl+клик по `@Value`, по ключу в `application.yml` или запускает Find Usages по ключу. Расширение `java-usages` в JDT LS зовёт `ConfigurationCommand.index` и затем `build` (`java/java-usages/src/ai/openidea/configuration/ConfigurationCommand.java:225-318`).
+1. Пользователь запускает Find Usages по любому символу Java (`references_streaming` в `crates/ide-lsp/src/lib.rs` при `project_wide` всегда добавляет поиск по конфигурации), делает Ctrl+клик внутри `@Value` или по ключу в `application.yml`. Расширение `java-usages` в JDT LS зовёт `ConfigurationCommand.index` и затем `build` (`java/java-usages/src/ai/openidea/configuration/ConfigurationCommand.java:225-318`).
 2. `build` обходит все корни исходников проекта и для каждой единицы компиляции читает `unit.getSource()`.
 3. Единица становится кандидатом, если в тексте есть `ConfigurationProperties`, `Value`, `getProperty` или `getRequiredProperty` (`ConfigurationCommand.java:286`). Проверка идёт по подстроке. `Value` входит в `getValue`, `valueOf`, `@JsonValue`, `ValueObject` и имена типов с этим словом, так что проходит почти каждый файл.
 4. Для каждого кандидата `Builder.parse` создаёт `ASTParser` с `setResolveBindings(true)` (около `ConfigurationCommand.java:367`). Это полное разрешение привязок на файл, до `MAX_UNITS = 20_000` файлов.
@@ -17,7 +17,8 @@
 
 ## Что меняем
 
-- Делаем предфильтр точным: `@Value(`, `@ConfigurationProperties`, `.getProperty(`, `.getRequiredProperty(`. Лучше сначала искать имя аннотации или импорт по AST без привязок и разрешать привязки только у найденных файлов.
+- Делаем предфильтр точным. Вместо подстроки `Value` ищем `org.springframework.beans.factory.annotation`: без импорта или полного имени из этого пакета аннотацию `@Value` не написать. Остальные три подстроки (`ConfigurationProperties`, `getProperty`, `getRequiredProperty`) оставляем. Набор найденных ключей при этом не меняется.
+- Это первый и достаточный шаг. Два следующих берём, только если замер после него покажет, что пересборка всё ещё заметна.
 - Ведём ревизию по проекту (по `delta.getElement().getJavaProject()`), а не общую. Если получится, пересобираем только изменённые единицы, а не весь проект.
 - Даём запросу по требованию бюджет времени: по исчерпании отдаём то, что есть, с признаком `incomplete`, а не держим запрос.
 
@@ -43,8 +44,16 @@
 ## Решение
 
 - Решение: берём.
-- Приоритет P2, сложность M (наша оценка, не измерение).
+- Приоритет P2 (наша оценка, не измерение). Сложность: точный предфильтр S, ревизия по проекту и бюджет времени M.
 - Зависимости и общие файлы: `ConfigurationCommand.java`, `ConfigurationWarmup.java` в `java/java-usages/`. Меняется Java-расширение, нужна пересборка встроенных бандлов (`ide-sdk` / `ide-tools`). С остальными review-java-* общих файлов нет.
+
+## Сверка 2026-12-22
+
+Сверяли с upstream/main 87f5a2882 чтением кода, ничего не запускали.
+
+- Живой, польза средняя. По умолчанию Java обслуживает java-analyzer, jdtls — запасной (`fallback = true` в `languages/java.toml`), поэтому касается только тех, кто работает на jdtls. У них после каждого сохранения Find Usages запускает в jdtls разбор почти всех файлов проекта с привязками. Проект без Spring платит так же. #2011 убрал повторное чтение метаданных библиотек и показывает использования Java раньше, но поиск всё равно ждёт индекс до конца.
+- Точный предфильтр: сложность S, риск низкий. Нужны пересборка `openidea-java-usages.jar` и версии расширения.
+- Доказательство: `parsedUnits` в ответе команды до и после, сценарий в `java/java-usages/tests/configuration.py`, `pnpm eval`.
 
 ## Текст для GitHub issue
 

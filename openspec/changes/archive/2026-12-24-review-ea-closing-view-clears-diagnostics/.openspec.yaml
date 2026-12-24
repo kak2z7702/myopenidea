@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-15
+# skip_specs не ставим: спека молчит о диагностиках файла, открытого в нескольких видах.
+# Delta — ADDED requirement в новой capability editor-file-diagnostics.

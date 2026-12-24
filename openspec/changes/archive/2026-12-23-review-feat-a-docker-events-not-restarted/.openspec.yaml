@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-15
+# skip_specs не ставим: спека молчит о том, как Services следит за контейнерами Docker.
+# Delta — ADDED requirements в новой capability services-docker-events.

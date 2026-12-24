@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-15
+# skip_specs не ставим: спека молчит о том, что делает Cancel в Pull/Push Members.
+# Delta — ADDED requirement в новой capability hierarchy-refactoring.
