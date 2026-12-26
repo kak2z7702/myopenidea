@@ -34,7 +34,7 @@
 ## 5. Текст PR
 
 - [x] 5.1 Заполнить черновик PR в `design.md` результатами из `agent-log.md`. Проверка: `grep -nE '<(>|failure|result|Mac|version|hash)' design.md` в папке change → пусто; разделы совпадают с `.github/pull_request_template.md`, строка «No visible change» на месте.
-- [x] 5.2 Если код поменялся после 4.1 (правка, ребейз с изменениями в `ide-agent` или `ide-vfs`), повторить группы 3 и 4. Проверка: хеш в тексте PR совпадает с `git log -1 --format=%h`.
+- [x] 5.2 Если код поменялся после 4.1 (правка, ребейз с изменениями в `ide-agent` или `ide-vfs`), повторить группы 3 и 4. Проверка: хеш в тексте PR совпадает с `git log -1 --format=%h`. Замер не повторяли: после ребейза `write_file`, `save_locked` и `ide_vfs::sync` те же; в тексте PR указана база замера.
 
 ## 6. Перед archive
 

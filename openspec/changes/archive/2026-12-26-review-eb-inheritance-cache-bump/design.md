@@ -144,3 +144,9 @@ A server that only sees an edit after the file is saved will not show an impleme
 
 The repeated pass after a save also refilled the answers about files no editor has open. Now the first pass after the next edit asks for them again: on `URL.java` 409 requests instead of 396 (0.55 s instead of 0.51 s), still far below the 407 the save no longer sends.
 ```
+
+## Итог
+
+PR #14132 влит 2026-12-26, коммит fbc6799c4. Код совпадает с нашим.
+
+Не проверяли: Java на jdtls в приложении (сервер в нём не установлен), Windows, Linux, удалённые проекты. Если jdtls после сохранения надолго занят, полный проход может запустить его готовность, как и до правки.

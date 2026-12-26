@@ -206,14 +206,13 @@ fn a_save_that_cannot_be_flushed_keeps_the_previous_file() {
 - На медленном или сетевом диске сброс может стоить намного дороже, не измеряли. Ждать будут запрос разрешения, смена статуса и выход из IDE: он сохраняет задачи по очереди.
 - Если диск отвечает на сброс ошибкой, которой нет в списке терпимых, задачи перестанут сохраняться, хотя сейчас сохраняются. Так уже ведёт себя всё, что пишет через `write_atomic`.
 - `lib.rs` правит и ветка agent-inline-review (PR #13655). Функции разные, но возможен конфликт при ребейзе.
-- PR открываем после фикса `review-agents-reload-loses-background-report`: без него тест `per_session_mcp_overrides_…` со сбросом падает в 60 прогонах из 100.
 - Тест про вопрос дочернего агента OpenCode со сбросом падал под нагрузкой: он подписывался на события между появлением запроса и уведомлением о нём, а сброс растянул этот промежуток. Поправили тест, в продукте уведомлений столько же.
 
 ## Черновик PR
 
 Title: `fix(agents): flush task files to disk before replacing them`
 
-Замер снят на 828e861ec, после него менялся только тест (14fe54eef). Соседнего issue нет, строку `Closes` убираем.
+Ветка: `fix/agent-task-file-sync` на upstream/main `1f4e7a17b`, коммиты `fb026304a` (сброс) и `a8bc80a0f` (тест). Замер снят до ребейза; `write_file`, `save_locked` и `ide_vfs::sync` с тех пор не менялись. Соседнего issue нет, строку `Closes` убираем.
 
 ```markdown
 ## What and why
@@ -228,11 +227,11 @@ No visible change.
 
 - New test `a_save_that_cannot_be_flushed_keeps_the_previous_file`. The temporary file points to `/dev/null`, which on macOS takes the write and refuses the flush. Without the fix the previous conversation is replaced and reads back empty: `assertion left == right failed, left: []`. With the fix it passes. It runs on macOS only, so the Ubuntu and Windows jobs of this PR skip it; I ran it locally.
 - I did not reproduce a power loss. The test covers the order (flush, then replace) and the error path.
-- `cargo nextest run -p ide-agent`, three runs in a row on top of the session restart fix: 1120 passed, 6 skipped each. `cargo clippy -p ide-agent --all-targets -- -D warnings` and `cargo fmt --all --check`: clean.
+- On `a8bc80a0f` (main `1f4e7a17b`): `cargo clippy -p ide-agent --all-targets -- -D warnings` and `cargo fmt --all --check` are clean. `cargo nextest run -p ide-agent`, three runs: 1120 passed, 6 skipped in two of them; in one, 1119 passed and `fork_session_uses_the_id_copilot_assigns` failed. That test reads the session id before the fake agent's reply is applied, and fails without this change too: 9 of 1600 parallel runs with `lib.rs` from main, 15 of 1600 here. It is not changed in this PR.
 - One test is changed: `an_opencode_child_that_asks_or_ends_as_the_turn_does_finishes_the_task_once` started watching events after the permission request appeared but before its notification, which follows the save. The longer save made it see that notification (353 of 800 runs under parallel load). It now waits for the notification, checks there is exactly one, and then watches the end of the turn: 0 of 800.
 - The file format is unchanged; existing task files are read as before.
 
-Cost of one save, median (max), Apple M4 (Mac16,13), macOS 15.8.4, internal SSD, `release-fast` build, commit 14fe54eef (measured on 828e861ec; only a test changed since):
+Cost of one save, median (max), Apple M4 (Mac16,13), macOS 15.8.4, internal SSD, `release-fast` build. Measured before the last rebase, on main `7f0947064` with and without the flush; `write_file`, `save_locked` and `ide_vfs::sync` have not changed since:
 
 | Conversation | Before, ms | After, ms |
 | ------------ | ---------- | --------- |
