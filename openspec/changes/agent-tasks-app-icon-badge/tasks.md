@@ -4,18 +4,20 @@
 
 ## 1. Настройка (crates ide-core, ide-workspace)
 
-- [ ] 1.1 Добавить `show_agent_tasks_on_app_icon` в `NotificationSettings` (`crates/ide-core/src/settings.rs`), ключ в списки пользовательских настроек `crates/ide-workspace/src/settings.rs` и `settings_sync.rs`. Сначала тест по образцу `flashing_the_taskbar_for_agent_requests_is_a_user_setting`. Проверка: `cargo nextest run -p ide-core -p ide-workspace` → файл без ключа даёт `true`, проект ключ не меняет, синхронизация его не переносит.
-- [ ] 1.2 Добавить ключ в `src/features/settings/model/behaviorSchema.ts`, строку с галочкой под настройкой мигания, видимую только при `usePlatform.appBadge`. Проверка: `pnpm vitest run src/features/settings` → при `appBadge: false` галочки нет, остальные на месте.
-- [ ] 1.3 Тексты в `en.json` и `zh.json`, строка в `docs/en/reference/settings.mdx` и `docs/zh/reference/settings.mdx`. Проверка: `pnpm vitest run src/platform/locales/textCatalog.test.ts src/platform/i18n.test.ts` → проходит.
+- [x] 1.1 Добавить `show_agent_tasks_on_app_icon` в `NotificationSettings` (`crates/ide-core/src/settings.rs`), ключ в списки пользовательских настроек `crates/ide-workspace/src/settings.rs` и `settings_sync.rs`. Сначала тест по образцу `flashing_the_taskbar_for_agent_requests_is_a_user_setting`. Проверка: `cargo nextest run -p ide-core -p ide-workspace` → файл без ключа даёт `true`, проект ключ не меняет, синхронизация его не переносит.
+- [x] 1.2 Добавить ключ в `src/features/settings/model/behaviorSchema.ts`, строку с галочкой под настройкой мигания, видимую только при `usePlatform.appBadge`. Проверка: `pnpm vitest run src/features/settings` → при `appBadge: false` галочки нет, остальные на месте.
+- [x] 1.3 Тексты в `en.json` и `zh.json`, строка в `docs/en/reference/settings.mdx` и `docs/zh/reference/settings.mdx`. Проверка: `pnpm vitest run src/platform/locales/textCatalog.test.ts src/platform/i18n.test.ts` → проходит.
 
 ## 2. Подсчёт (фронтенд и crate openidea)
 
-- [ ] 2.1 Вынести правило из `useBadge` в `waitingTasks` и перевести на него `useBadge`. Проверка: `pnpm vitest run src/features/agents` → число на иконке Agents прежнее для задач, которые ждут ответа, прерваны, не прочитаны, готовы и прочитаны.
-- [ ] 2.2 Написать `src/features/agents/appBadge.ts` и включить в `activate()`, сначала тесты по образцу `taskbarFlash.test.ts`. Проверка: `pnpm vitest run src/features/agents/appBadge.test.ts` → первый набор уходит даже пустым, повторов нет, поток ответа без смены статуса ничего не шлёт, выключенная настройка и закрытый проект дают пустой набор, вспомогательное окно молчит.
-- [ ] 2.3 Написать `src-tauri/src/app_badge.rs` с хранилищем и чистым подсчётом, команду `window_set_waiting_agent_tasks` в `commands/window.rs`, вызов `forget`. Проверка: `cargo nextest run -p openidea -E 'test(app_badge)'` → объединение без повторов, уход окна, «99+».
-- [ ] 2.4 Добавить `appBadge` в `usePlatform` (пока `true` только в приложении на macOS) и пересобрать привязки. Проверка: `pnpm vitest run src/platform/platformInfo.test.ts` → проходит; `pnpm gen:bindings` → в diff `src/bindings.ts` и `src-tauri/tests/commands.snap` только новая команда и настройка.
+- [x] 2.1 Вынести правило из `useBadge` в `waitingTasks` и перевести на него `useBadge`. Проверка: `pnpm vitest run src/features/agents` → число на иконке Agents прежнее для задач, которые ждут ответа, прерваны, не прочитаны, готовы и прочитаны.
+- [x] 2.2 Написать `src/features/agents/appBadge.ts` и включить в `activate()`, сначала тесты по образцу `taskbarFlash.test.ts`. Проверка: `pnpm vitest run src/features/agents/appBadge.test.ts` → первый набор уходит даже пустым, повторов нет, поток ответа без смены статуса ничего не шлёт, выключенная настройка и закрытый проект дают пустой набор, вспомогательное окно молчит.
+- [x] 2.3 Написать `src-tauri/src/app_badge.rs` с хранилищем и чистым подсчётом, команду `window_set_waiting_agent_tasks` в `commands/window.rs`, вызов `forget`. Проверка: `cargo nextest run -p openidea -E 'test(app_badge)'` → объединение без повторов, уход окна, «99+».
+- [x] 2.4 Добавить `appBadge` в `usePlatform` (пока `true` только в приложении на macOS) и пересобрать привязки. Проверка: `pnpm vitest run src/platform/platformInfo.test.ts` → проходит; `pnpm gen:bindings` → в diff `src/bindings.ts` и `src-tauri/tests/commands.snap` только новая команда и настройка.
 
 ## 3. macOS (crate openidea)
+
+Код групп 1–3 лежит в ветке `feat/agent-tasks-app-icon-badge` форка. Группу 3 закрывает проверка на Mac: порядок в `test-macos.md`, результаты пишем в `test-macos-results.md`. Черновик PR в `pr-1-draft.md`.
 
 - [ ] 3.1 Поставить и снять число через `NSDockTile`, включить возможность `NSDockTile` у `objc2-app-kit`. Проверка: `cargo clippy -p openidea --all-targets -- -D warnings` на macOS → без замечаний.
 - [ ] 3.2 Пройти в `pnpm dev:app`: два окна проектов, задача без проекта, проект по SSH, закрытие проекта, окна и последнего окна, перезагрузка страницы, своя иконка приложения, выключенная настройка, выключенные наклейки в настройках macOS. Проверка: число совпадает с объединением задач окон, после закрытия не остаётся; снимки Dock приложены к PR.
