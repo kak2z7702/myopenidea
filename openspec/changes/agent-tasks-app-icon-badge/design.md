@@ -14,7 +14,7 @@
 
 ## Решение 1. Окно сообщает задачи, оболочка считает
 
-Окно проекта передаёт в оболочку не число, а id ждущих задач: `window_set_attention_tasks(tasks: Vec<String>)`. Оболочка хранит `HashMap<метка окна, HashSet<id>>` и сама решает, что показать:
+Окно проекта передаёт в оболочку не число, а id ждущих задач: `window_set_waiting_agent_tasks(tasks: Vec<String>)`. Оболочка хранит `HashMap<метка окна, HashSet<id>>` и сама решает, что показать:
 
 - macOS и Linux: размер объединения по всем окнам;
 - Windows: для каждого видимого окна размер объединения по вкладкам его группы.
@@ -30,7 +30,7 @@
 
 ## Решение 2. Фронтенд
 
-- `attentionTasks(state)` в `src/features/agents/model.ts` или рядом с хранилищем возвращает id по правилу из `useBadge`. `useBadge` берёт `.length`, поэтому два числа не разойдутся.
+- `waitingTasks(tasks, unread)` в `src/features/agents/model.ts` отбирает задачи по правилу из `useBadge`. `useBadge` берёт `.length`, поэтому два числа не разойдутся.
 - Новый `src/features/agents/appBadge.ts`, `watchAppBadge()` по образцу `watchTaskbarFlash()`, включается в `activate()`.
 - Пересчитываем, только если сменились ссылки `tasks`, `unread`, проект или настройка. Иначе каждый кусок ответа агента пересчитывал бы весь список.
 - Отправляем, когда набор изменился, и один раз при запуске страницы, даже пустой. Так перезагрузка страницы стирает старое.
@@ -41,9 +41,9 @@
 
 - `set(app, label, tasks)`, `forget(app, label)`, `refresh(app)`. Подсчёт вынесен в чистые функции без Tauri, их проверяют тесты на любой системе.
 - `forget` зовём в `WindowEvent::Destroyed` (`lib.rs:361`). Перезагрузку страницы закрывает первая отправка из решения 2. Если страница упала и не перезагрузилась, число держится до закрытия окна.
-- `refresh` зовём из `window_groups::changed`, после выбора вкладки и везде, где группа показывает другое окно: `select_events` намеренно не шлёт `WindowGroupsChanged` при переходе между живыми вкладками (`window_groups.rs`, `select_returning_label`).
-- Обращения к системе идут в главном потоке через `run_on_main_thread`. Если показанное не изменилось, систему не трогаем.
-- Проверка доступности `supported()` попадает в `AppInfo` полем `launcher_badge` (`commands/app.rs:15`), фронтенд хранит её в `usePlatform`.
+- `refresh` нужен только Windows и появится во втором PR. Зовём его из `window_groups::changed`, после выбора вкладки и везде, где группа показывает другое окно: `select_events` намеренно не шлёт `WindowGroupsChanged` при переходе между живыми вкладками (`window_groups.rs`, `select_returning_label`).
+- Обращения к системе идут в главном потоке через `run_on_main_thread`, число читаем уже там, поэтому остаётся последнее.
+- Умеет ли система показывать число, фронтенд хранит в `usePlatform` полем `appBadge`. На macOS и Windows ответ известен по системе. Для Linux третий PR добавит в `AppInfo` поле `launcher_badge` (`commands/app.rs:15`).
 
 ### macOS
 
@@ -82,7 +82,7 @@
 - `notifications.showAgentTasksOnAppIcon`, по умолчанию `true`. В Rust поле `show_agent_tasks_on_app_icon` в `NotificationSettings` (`crates/ide-core/src/settings.rs:1503`) с `default_true`.
 - Это настройка пользователя, а не проекта, и между машинами она не переносится, как у мигания. Добавляем ключ в оба списка: `crates/ide-workspace/src/settings.rs:102` и `settings_sync.rs:79`.
 - Галочка под настройкой мигания в `src/features/settings/pages/behavior.tsx:1872`.
-- Скрытие: у `toggle` в `pages/spec.ts` появляется необязательное `visible?: () => boolean`. Его учитывают и страница (`OptionsPage.tsx`), и указатель поиска, иначе поиск находил бы пустоту. Сейчас такого способа нет.
+- Скрытие: своя строка (`kind: "custom"`), которая ничего не рисует, если `appBadge` ложно. Так уже сделаны «Smooth scrolling» и «Mouse wheel scrolling speed». Как и у них, название остаётся в указателе поиска на всех системах.
 
 ## Общий код с issue 11706
 

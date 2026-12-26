@@ -121,7 +121,7 @@ IDE SHALL убирать задачи проекта из числа, когда
 
 ### Requirement: Настройка числа на иконке
 
-На странице Settings › Appearance & Behavior › Notifications, под настройкой мигания иконки, IDE SHALL показывать галочку «Show the number of agent tasks waiting for you on the taskbar or Dock icon» (`notifications.showAgentTasksOnAppIcon`, по умолчанию `true`). Настройка принадлежит пользователю: проект её не меняет, синхронизация настроек не переносит. Где система не поддерживает число, галочки нет ни на странице, ни в поиске по настройкам.
+На странице Settings › Appearance & Behavior › Notifications, под настройкой мигания иконки, IDE SHALL показывать галочку «Show the number of agent tasks waiting for you on the taskbar or Dock icon» (`notifications.showAgentTasksOnAppIcon`, по умолчанию `true`). Настройка принадлежит пользователю: проект её не меняет, синхронизация настроек не переносит. Где система не поддерживает число, галочки на странице нет.
 
 #### Scenario: Выключение
 
@@ -146,4 +146,4 @@ IDE SHALL убирать задачи проекта из числа, когда
 #### Scenario: Число не поддерживается
 
 - **WHEN** пользователь открывает Notifications на рабочем столе Linux без счётчика на иконках
-- **THEN** галочки нет, и поиск по настройкам её не находит
+- **THEN** этой галочки на странице нет
