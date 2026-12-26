@@ -1,24 +1,29 @@
 ## Проблема
 
-Любая правка или сохранение одного документа сбрасывает кэш маркеров наследования у всех остальных. Нашли статическим чтением, не запускали и не измеряли.
+Сохранение документа заставляет маркеры наследования заново спросить у языкового сервера всё, что они только что спросили после правки, хотя текст не менялся. Нашли чтением кода, 2026-12-25 измерили: на TypeScript в большом проекте лишний проход занимает 11–16 с (раздел «Замер 2026-12-25»).
 
-1. Пользователь печатает в документе A. `MarkersPlugin.update` в `src/editor/navigation/implementationGutter.ts` (строка 975) на каждый `docChanged` делает `changes++`. Счётчик `changes` общий на модуль.
-2. Пользователь сохраняет A. Приходит `fsChanged`; `watchChanges` (`fsChanged`, строка 151) делает `changes++`, если путь не подпадает под `OUTPUT_PATH`, и дальше вызывает `refreshSoon()` у всех живых плагинов.
-3. Пока пользователь печатает в A, документ B сам не обновляется: проход для него запускают сохранение, прокрутка или фокус. Тогда `markersOf` (строка 187) видит `entry.changes !== changes` и отдаёт пустой кэш. Следующий проход для B заново спрашивает сервер обо всех реализациях.
-4. В заголовочном комментарии файла сказано, что jdtls для каждого поиска реализаций обходит всё рабочее пространство, то есть эти запросы дорогие.
-5. Сохранённый файл A тоже перезапрашивает всех своих кандидатов, хотя текст не менялся.
-6. Проблемный шаг: сброс срабатывает на правку, которая не может изменить наследование, например на символ в теле метода или на сохранение без изменений.
+1. Пользователь правит документ A. `MarkersPlugin.update` в `src/editor/navigation/implementationGutter.ts` увеличивает общий на модуль счётчик `changes`. Через 500 мс паузы плагин спрашивает у сервера реализации и супертипы и запоминает ответы для этого текста.
+2. Пользователь сохраняет A или уходит из редактора, и файл сохраняет автосохранение. Через 115–130 мс наблюдатель за файлами присылает `fsChanged`.
+3. `watchChanges` снова увеличивает `changes` и вызывает `refreshSoon()` у всех живых плагинов.
+4. Ещё через 500 мс `markersOf` видит, что счётчик вырос, и отдаёт для A пустой кэш. A заново спрашивает всех кандидатов. Проблема в этом шаге: текст A тот же, новых ответов быть не может.
+5. Если проход после правки ещё не закончился, сохранение отменяет его и начинает с начала.
+6. То же делает линза реализаций (`src/editor/lsp/implementationLens.ts`): она пользуется тем же кэшем и сама слушает `fsChanged`.
 
-Сброс задуман сознательно: в другом файле может появиться новая реализация. Но он не ограничен правками, которые способны менять наследование.
+Другим открытым документам новый проход после сохранения нужен: в A могла появиться реализация их интерфейса, а при правке A их не спрашивали.
 
-Где именно проблема: общий счётчик `changes` растёт на каждую правку и каждое сохранение без разбора, что именно изменилось.
+Где именно проблема: `fsChanged` о своём сохранении стирает и ответы самого сохранённого документа.
 
 ## Что меняем
 
-- В `fsChanged` не увеличиваем `changes`, если изменены только файлы, открытые в редакторах (`editorsFor(path).length`), и ничего не создано и не удалено. Их правки уже учтены в `update` по `docChanged`, а внешнее изменение открытого файла придёт правкой документа.
-- `refreshSoon()` в этом случае оставляем: у A кэш действителен, и проход обойдётся без запросов, а B перечитает своё, потому что счётчик вырос ещё при правке A.
-- То же условие применяем в `watchOtherFiles` (`navigation/recursionGutter.ts`) к документу, которому принадлежат иконки: сохранение своего файла не должно стирать его `memo`.
+- Если в `fsChanged` записан ровно один файл (`created` и `modified` вместе) и нет удалённых, счётчик `changes` растёт, как сейчас, но кэш этого документа остаётся действительным. Остальные документы перечитают своё. Если файлов несколько, сбрасываем всё, как сейчас: для каждого из них остальные чужие.
+- Файлы Python (`.py`, `.pyi`) исключаем: граф наследования узнаёт о правке класса только по событию о сохранении, поэтому проход после сохранения им нужен.
+- Открыт ли файл в редакторе, не проверяем: ответы привязаны к тексту документа. При уходе на другую вкладку автосохранение срабатывает, когда редактор уже снят, и такая проверка сбросила бы кэш зря.
+- `created` считаем так же, как `modified`: на macOS сохранение недавно созданного или атомарно заменённого файла приходит как `created`. У настоящего нового файла кэша нет, а остальные документы перечитают маркеры.
+- Проход по `fsChanged` не запускаем для документа с действительным кэшем, иначе сохранение посреди прохода начнёт его заново. Это касается и маркеров, и линзы реализаций.
+- В `watchOtherFiles` (`navigation/recursionGutter.ts`) пропускаем `fsChanged`, в котором только свой файл документа. Этим же пользуются маркеры лямбд.
 - Разбирать, задевает ли правка объявления типов, не берём: регулярное выражение по строкам может ошибиться, и новая реализация не появится.
+
+Первый вариант (не увеличивать счётчик, если изменены только открытые файлы) хуже: он не срабатывает на `created`, не спасает проход, который ещё идёт, и оставляет старые маркеры в соседнем документе, если его спросили между правкой и сохранением, а сервер узнаёт о правке только после сохранения.
 
 ## Не меняется
 
@@ -28,17 +33,20 @@
 
 ## Критерий проверки
 
-- Юнит-тест: `fsChanged` с `modified` из одного открытого файла не заставляет заново спрашивать реализации этого файла; файл без редактора, созданный или удалённый файл сбрасывает кэш, как сейчас.
-- Вручную: сохранить Java-файл и посчитать `lspImplementations` в IPC-мониторе, для сохранённого файла ожидаем 0. Не измеряли.
-- Размер выигрыша не знаем.
+- Юнит-тест маркеров и линзы на двух открытых документах: после `fsChanged` о сохранении A (и как `modified`, и как `created`) A не спрашивает ничего, B спрашивает своё. Новый, изменённый закрытый или удалённый файл сбрасывает оба, как сейчас; второй файл в том же событии тоже, даже если он открыт.
+- Юнит-тест: сохранение A после ухода на другую вкладку не заставляет A спрашивать заново.
+- Юнит-тест: в файле Python к классу дописали наследника и сохранили, маркер появляется.
+- Юнит-тест: сохранение посреди прохода его не отменяет.
+- Вручную: сохранить файл TypeScript и посчитать `lspImplementations` в IPC-мониторе, для сохранённого файла ожидаем 0. В приложении не проверяли.
 
 ## Открытые вопросы
 
-- Есть ли серверы, которые обновляют реализации только после сохранения (clangd с фоновым индексом)? Не проверяли.
+- Есть ли серверы, которые обновляют реализации только после сохранения? Проверили java-analyzer, jdtls, vtsls, rust-analyzer, gopls и clangd: все шесть видят несохранённую правку в другом открытом файле. Остальные не проверяли. У такого сервера сохранённый документ не увидит реализацию, добавленную в нём самом, до следующей правки; соседние документы обновятся. Это принимаем.
+- Ошибка сервера по одной позиции попадает в кэш как пустой список. Сейчас её случайно исправляет сохранение, после правки исправит следующая правка, изменение другого файла или готовность сервера. Это тоже принимаем.
 
 ## Решение
 
-- Берём. Оценка: P2, сложность S (помечено как оценка).
+- Берём, по замеру 2026-12-25. Оценка: P2, сложность S (помечено как оценка).
 - Зависимости: нет. Общий файл `implementationGutter.ts` с `review-eb-py-import-invalidate` и пунктом про маркеры в `review-eb-minor-fixes`; править по очереди.
 
 ## Сверка 2026-12-22
@@ -46,35 +54,93 @@
 Сверяли с upstream/main 87f5a2882 чтением кода, ничего не запускали.
 
 - Живой, польза между низкой и средней: дорогой поиск реализаций описан для jdtls, а по умолчанию Java обслуживает java-analyzer, его цену не измеряли. Механизм: после паузы в наборе файл спрашивает все реализации, а сохранение спрашивает их ещё раз. Риск низкий-средний: важно не пропустить внешнее изменение.
-- Главную стоимость даёт сохранение, а не набор в соседнем документе, поэтому решение сузили, раздел «Что меняем» переписан.
+- Сохранение даёт лишний проход, а набор в соседнем документе нет, поэтому решение сузили. Проход после самой правки при этом дороже, чем после сохранения (см. замер).
 
 ## Текст для GitHub issue
 
-Title: Every edit or save invalidates the cached inheritance markers of all open documents
+Title: Saving a file asks the language server for all its inheritance markers again
 
 Summary
 
-The module-level counter `changes` in the implementation gutter is bumped on every document change and every non-output file save. Every other open document then drops its marker cache and asks the server for all implementations again, even when the edit cannot change inheritance. Found by static reading; not reproduced and not measured.
+Saving a document throws away the inheritance markers it has just asked for, although its text did not change. On a large TypeScript project the repeated pass keeps vtsls busy for 11–16 s, and a hover sent meanwhile takes about 1.3 s instead of 4 ms.
 
-Steps / mechanism
+Steps to reproduce
 
-1. Typing in document A runs `MarkersPlugin.update` (`src/editor/navigation/implementationGutter.ts`, ~line 930), which does `changes++` on every `docChanged`.
-2. Saving A emits `fsChanged`; `watchChanges` (~line 120) does `changes++` unless the path matches `OUTPUT_PATH`, then calls `refreshSoon()` on all live plugins.
-3. `markersOf` (~line 153) for document B sees `entry.changes !== changes` and returns an empty cache, so the next pass re-asks the server for every candidate.
-4. The file header says jdtls walks the whole workspace per implementation search, so each such pass is expensive.
-5. A just-saved file also re-asks all its candidates although its own text key is unchanged.
+1. Open a large TypeScript project (OpenIDEA itself) and `src/editor/core/model/document.ts`.
+2. Type a character, wait until the markers are up to date, then save (or switch to another application: autosave is on by default).
+3. The gutter and the implementations lens ask `textDocument/implementation` for every declaration again.
 
-Expected vs actual
+Mechanism
 
-- Expected: an edit that does not change type declarations, and the echo of saving unchanged text, keep the caches of other documents.
-- Actual: every edit and save invalidates all of them. The invalidation is deliberate (a new implementation can appear in another file) but is not limited to edits that can affect inheritance.
+- `watchChanges` in `src/editor/navigation/implementationGutter.ts` bumps the module-level `changes` on every `fsChanged`, the echo of our own save included, and refreshes all live plugins.
+- `markersOf` then returns an empty cache for the saved document too. A pass that is still running is cancelled and starts over.
+
+Measured (macOS, Apple silicon, the real gutter and lens code against real servers, one redundant pass after a save, median)
+
+| File | Server | Requests | Pass | Server CPU |
+|---|---|---|---|---|
+| `document.ts`, 1620 lines | vtsls | 138 | 16.0 s | 19.2 s |
+| `api.ts`, 1358 lines | vtsls | 104 | 11.2 s | 14.4 s |
+| `implementationLens.ts`, 210 lines | vtsls | 8 | 0.39 s | 0.41 s |
+| Dubbo `URL.java`, 1878 lines | jdtls | 409 | 7.1 s | 31.8 s |
+| Dubbo `URL.java`, 1878 lines | java-analyzer | 407 | 0.55 s | 0.59 s |
+
+Typing is not affected: an edit cancels the pass.
+
+Expected: saving unchanged text asks nothing for the saved document. Other open documents still refresh, because the saved file may contain a new implementation.
 
 Proposed fix
 
-Do not bump `changes` for an `fsChanged` whose paths are all modified files open in an editor: their edits were already counted by `docChanged`. Keep the bump for created, removed and closed files. Apply the same condition to the saved document's own memo in `watchOtherFiles`.
+When an `fsChanged` names exactly one written file and nothing was removed, keep the answers of that document and invalidate the rest as today. Python files are left out: their inheritance graph only takes in edited classes on save. Skip the refresh of a document whose answers are still valid, so that a running pass is not restarted. `created` has to count as a save too: on macOS a save of a recently created or atomically replaced file is reported that way.
 
-How to verify
+## Замер 2026-12-25
 
-- Unit test for the condition that increments `changes`.
-- Manual: save a Java file and count `lspImplementations` for it in the IPC monitor (expect 0). Not run.
-- Nothing measured; the cost is inferred from the header comment, so this is suspected, not confirmed.
+Берём. На TypeScript в большом проекте и на jdtls лишний проход заметен, на java-analyzer и rust-analyzer нет.
+
+Условия: Mac на Apple silicon, 10 ядер, 32 ГБ, код upstream/main b29db1b41. Настоящие маркеры, линза реализаций, маркеры рекурсии и лямбд работали в vitest, на их команды отвечал настоящий сервер. Перед каждым повтором меняли строку в файле. Событие `fsChanged` посылали сами через 150 мс после `didSave`. Время считали от первого запроса до последнего ответа. Проекты: сам OpenIDEA для TypeScript и Rust, Apache Dubbo 3.3.0 для Java. Часть чисел сняли 2026-12-24.
+
+Проход после сохранения без изменений, сейчас. Медиана, в скобках максимум; повторов 10 для `URL.java` на java-analyzer, 8 для остальных файлов на нём, 6 для vtsls и rust-analyzer, 3 для jdtls:
+
+| Файл | Сервер | Запросов | Время прохода | CPU сервера |
+|---|---|---|---|---|
+| `document.ts`, 1620 строк | vtsls | 138 | 16,0 с (16,0) | 19,2 с |
+| `api.ts`, 1358 строк | vtsls | 104 | 11,2 с (11,4) | 14,4 с |
+| `implementationLens.ts`, 210 строк | vtsls | 8 | 0,39 с (0,44) | 0,41 с |
+| `URL.java`, 1878 строк | jdtls | 409 | 7,1 с (7,1) | 31,8 с |
+| `ServiceConfig.java`, 1177 строк | jdtls | 25 | 0,30 с (0,36) | 1,6 с |
+| `URL.java` | java-analyzer | 407 | 0,55 с (0,63) | 0,59 с |
+| `AbstractConfig.java`, 1123 строки | java-analyzer | 191 | 0,15 с (0,16) | 0,22 с |
+| `Node.java`, интерфейс, больше 100 реализаций | java-analyzer | 18 | 25 мс (28) | 40 мс |
+| `ServiceConfig.java` | java-analyzer | 25 | 19 мс (24) | 20 мс |
+| `event.rs`, 973 строки | rust-analyzer | 36 | 34 мс (44) | 80 мс |
+
+Без события `fsChanged` после сохранения не уходит ни одного запроса, то есть весь проход вызывает именно оно. Один запрос реализаций: java-analyzer 6–9 мс, jdtls 0,15 с, rust-analyzer 2 мс, vtsls 0,2–0,6 с, максимум 8,8 с.
+
+Что чувствует пользователь сразу после сохранения:
+
+| Запрос | Без прохода, медиана (максимум) | Во время прохода |
+|---|---|---|
+| Подсказка при наведении, `api.ts`, vtsls, n=5 | 4 мс (4) | 1,3 с (2,7) |
+| Символ и дополнение, `api.ts`, vtsls, n=4 | 60 мс (63) | 67 мс (71) |
+| Подсказка при наведении, `URL.java`, java-analyzer, n=10 | 2 мс (5) | 3 мс (16) |
+| Символ и дополнение, `URL.java`, java-analyzer, n=10 | 17 мс (22) | 24 мс (25) |
+
+Набор почти не страдает, потому что правка отменяет проход.
+
+Как часто это бывает: автосохранение включено по умолчанию. Оно срабатывает, когда фокус уходит из редактора, при смене вкладки и при уходе из приложения. Сохранение по простою выключено. Значит, лишний проход идёт почти после каждой серии правок.
+
+Временный прототип: более широкое условие, чем в «Что меняем» (все записанные файлы открыты в редакторах, Python не исключён), и общая очередь запросов маркеров и линзы. Медианы:
+
+| Случай | Сейчас | С прототипом |
+|---|---|---|
+| Сохранение: четыре файла (`document.ts`, `api.ts`, `implementationLens.ts` и `URL.java` на java-analyzer) | 8–407 запросов | 0 |
+| Правка, `document.ts` | 140 запросов, 24,2 с, CPU 37 с | 71, 15,4 с, CPU 25 с |
+| Правка, `api.ts` | 106 запросов, 15,8 с, CPU 23 с | 54, 9,6 с, CPU 14 с |
+| Правка, `URL.java`, java-analyzer | 396 запросов, 0,52 с, CPU 0,62 с | 217, 0,40 с, CPU 0,43 с |
+| Правка и через 4 с сохранение, `api.ts` | 142 запроса, 18,9 с от правки до последнего ответа | 54, 10,1 с |
+
+Сохранение исправляет сам этот change. Выигрыш после правки даёт только общая очередь: маркеры и линза одновременно спрашивают одни и те же позиции, поэтому каждый запрос уходит дважды. Правка маленькая, около 15 строк, но причина другая, поэтому это отдельный change; пока его не завели.
+
+На поддельных ответах проверили условие: после сохранения A документ A не спрашивает ничего, B спрашивает своё; новый, изменённый закрытый и удалённый файл сбрасывает оба. 123 теста маркеров и линзы с прототипом проходят.
+
+Не проверяли: само приложение (цена команд в его бэкенде сюда не вошла), Windows и Linux, прототип на jdtls и rust-analyzer, серверы кроме шести из «Открытых вопросов». Проект для jdtls собрали без Maven, одним проектом Eclipse, поэтому на настоящем многомодульном проекте числа могут отличаться.

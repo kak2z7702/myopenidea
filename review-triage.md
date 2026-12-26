@@ -9,7 +9,7 @@
 
 ## Таблица решений
 
-Строк в таблице: 105 (P0: 15, P1: 41, P2: 49, P3: 0). Волна 1: 30, волна 2: 19, волна 3: 56. Кроме того, 7 пунктов слиты или отброшены (подраздел ниже). В число строк входит одна новая задача-исследование review-x-workbench-startup-measure (из п.12-7), которой среди 70 change'ей нет.
+Строк в таблице: 105 (P0: 15, P1: 40, P2: 49, P3: 1). Волна 1: 30, волна 2: 19, волна 3: 56. Кроме того, 7 пунктов слиты или отброшены (подраздел ниже). В число строк входит одна новая задача-исследование review-x-workbench-startup-measure (из п.12-7), которой среди 70 change'ей нет.
 
 | change                                                                                               | приоритет | сложность | решение                                                              | волна | файлы-конфликты                                                                                                                                          |
 | ---------------------------------------------------------------------------------------------------- | --------- | --------- | -------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,7 @@
 | review-run-minor-fixes, п.6 (общий npm-префикс)                                                      | P1        | M         | TAKE                                                                 | 2     | ide-tools/lib.rs (install_for_runtime); после п.8, перед tool-reinstall                                                                                  |
 | review-core-remote-channel-leak                                                                      | P1        | M         | TAKE-CHANGED                                                         | 2     | ide-host/rpc.rs, src-tauri/remote_dev.rs, platform/remote.ts; нужна delta протокола, PROTOCOL_VERSION не повышать                                        |
 | review-core-sync-commands-main-thread                                                                | P1        | M         | DECIDE, решено: по Codex (вариант Б)                                 | 2     | ide-host/ops/{history,xcode_bsp,db,fs,term,vcs/commands}.rs, blocking_commands.rs, commands.snap; после fs-create-file и settings-keychain               |
-| review-debug-profile-collect-cancel (вместе с п.1 debug-minor-fixes)                                 | P1        | L         | TAKE-CHANGED                                                         | 2     | src-tauri/commands/profiler.rs, ide-profiler/{lib,formats,tree}.rs, features/profiler/*, bindings.ts; пересекается с run-minor п.7                       |
+| review-debug-profile-collect-cancel (вместе с п.1 debug-minor-fixes)                                 | P2        | S         | TAKE-CHANGED (замер сделан, берём часть)                             | 2     | ide-profiler/{lib,formats}.rs, python_profile.py; только потоковое чтение perf script и сжатая запись memray, без отмены и bindings.ts                   |
 | review-data-db-first-page-undrained-stream                                                           | P1        | L         | TAKE-CHANGED                                                         | 2     | ide-db/{conn,lib,manual_session,console_session}.rs, conn/cursor.rs; после db-cancel                                                                     |
 | review-data-notebook-edit-full-snapshot                                                              | P1        | M         | TAKE-CHANGED                                                         | 2     | ide-notebook/{document,lib}.rs, ide-host/{notebook,project}.rs, ops/notebook.rs, features/notebook/session.ts, bindings.ts                               |
 | review-data-http-file-body-size                                                                      | P1        | L         | DECIDE, решено: представление, затем повторяемая отправка            | 2     | ide-http/{body,budget,exec,lib,curl}.rs, ide-host/{ops,mcp}/http.rs; строго после http-body-file-project-boundary и redirect-origin-check                |
@@ -114,7 +114,7 @@
 | review-feat-a-minor-fixes, п. доступность (Spinner, live region)                                     | P2        | S         | TAKE-CHANGED                                                         | 3     | ui/Spinner.tsx, ResultsView.tsx, SessionComposer.tsx                                                                                                     |
 | review-feat-a-minor-fixes, п. локализация zh и aria-label (приоритет Codex не назвал)                | P2        | S         | TAKE-CHANGED                                                         | 3     | en/zh, executionMarks.ts                                                                                                                                 |
 | review-feat-b-dotnet-build-aborts-nuget                                                              | P2        | M         | TAKE-CHANGED                                                         | 3     | features/dotnet/store.ts                                                                                                                                 |
-| review-feat-b-inspect-code-regroup                                                                   | P2        | M         | TAKE-CHANGED (сначала замер)                                         | 3     | features/analysis/{inspect.ts,InspectionView.tsx}                                                                                                        |
+| review-feat-b-inspect-code-regroup                                                                   | P3        | M         | TAKE-CHANGED (замер сделан, берём часть)                             | 3     | features/analysis/{inspect.ts,InspectionView.tsx}; Map в mergeKinds и отдельный компонент для done                                                       |
 | review-feat-b-minor-fixes, п.2 (Plots, миниатюры)                                                    | P2        | S         | TAKE-CHANGED                                                         | 3     | features/plots/PlotsView.tsx; после выноса ImageViewer                                                                                                   |
 | review-feat-b-minor-fixes, п.4 (Python Packages)                                                     | P2        | M         | TAKE-CHANGED                                                         | 3     | features/python-packages/{PackagesView.tsx,store.ts}                                                                                                     |
 | review-feat-b-plugin-output-full-replace                                                             | P2        | S         | TAKE-CHANGED                                                         | 3     | features/plugins/views/logEditor.tsx, outputStore.ts                                                                                                     |
@@ -131,7 +131,7 @@
 | review-core-minor-fixes, п. лишняя копия диагностики        | MERGE-INTO review-core-remote-diagnostics-coalescing  | Одна функция coalescing_sink; параллельно не редактировать.                                                                                                                                                  |
 | review-debug-minor-fixes, п.4 (heap-вьюер, largest_of)      | DROP                                                  | Пагинация HeapDominators передаёт class_index = null и largest_of не вызывает; BiggestObjects просит только первые 100 объектов. LRU с полной сортировкой может увеличить память и задержку первой страницы. |
 
-P3 в итоге остался только у пункта про импорт ImageViewer, а он слит в cross-feature-imports. Отдельных строк P3 в таблице нет.
+P3 после проверки остался только у пункта про импорт ImageViewer, а он слит в cross-feature-imports. После замера P3 получил ещё review-feat-b-inspect-code-regroup, это единственная строка P3 в таблице.
 
 ## Волны
 
@@ -140,7 +140,7 @@ P3 в итоге остался только у пункта про импорт
 Общие точки конфликтов. Правило для всех: bindings.ts и commands.snap никогда не разрешаем руками, после слияния регенерируем генератором (`pnpm gen:bindings`, обновление snap).
 
 - crates/ide-host/src/project.rs: x-minor-fixes (кэши VCS в Project), editor-watcher-self-join, editor-search-registry-lock, editor-save-blocks-all-edits, editor-minor-fixes, lsp-keystroke-doc-copy, net-session-prs-debounce, data-notebook-edit-full-snapshot (NotebookLspObserver). Codex совпадения конкретных функций не подтвердил, но файл общий. Вести по очереди: сначала editor-цепочка, перенос кэшей VCS последним.
-- src/bindings.ts (регенерация): cucumber-rescan-on-save, debug-profile-collect-cancel, x-usage-previews, run-minor-fixes п.7, data-notebook-edit-full-snapshot (если меняем IPC), net-ssh-secret и settings-get-keychain (если меняем типы результатов), lsp-hung-server (новый статус), data-minor-fixes. Сливать по одному, после каждого регенерировать.
+- src/bindings.ts (регенерация): cucumber-rescan-on-save, x-usage-previews, run-minor-fixes п.7, data-notebook-edit-full-snapshot (если меняем IPC), net-ssh-secret и settings-get-keychain (если меняем типы результатов), lsp-hung-server (новый статус), data-minor-fixes. Сливать по одному, после каждого регенерировать.
 - src-tauri/tests/commands.snap и blocking_commands.rs: net-ssh-secret, agents-mcp-settings, core-fs-create-file, core-settings-get-keychain, data-db-split, data-http-history, core-sync-commands, cucumber-rescan. Одному исполнителю поручаем согласование этих двух файлов, как советует Codex. Список OFF_MAIN_THREAD расширяем по одному change, финальный список Sync фиксирует sync-commands.
 - crates/ide-host/src/ops/fs.rs: core-fs-create-file (первым), core-sync-commands, x-usage-previews. Функции разные, но файл один: по очереди в этом порядке.
 - crates/ide-http/src/exec.rs: redirect-origin-check, затем http-body-file-project-boundary (отдельный change, не в этом списке), затем data-http-file-body-size, затем HTTP после 16 МиБ из data-minor-fixes. Строго по очереди.
@@ -163,9 +163,9 @@ P3 в итоге остался только у пункта про импорт
 
 Параллельно в разных worktree можно вести:
 
-- Волна 1, независимые группы: ssh-цепочка (ssh-secret, затем п.2 пробросов), отдельно sftp-upload-streaming; coverage-import; plugin-memory-limit; mcp-discovery (п.4 agents-minor-fixes); run-reattach; close-window-edit-lock; db-цепочка (db-cancel); ide-index/worker; net-status-line-ending-reads; python-console; build-console-batch-append; agent-events-lost; remote-reconnect; project-tree-stale-reload; SQL-таймер; GraphQL-группа; п.3 feat-b-minor-fixes; lsp-minor п.1.
+- Волна 1, независимые группы: ssh-цепочка (ssh-secret, затем п.2 пробросов), отдельно sftp-upload-streaming; coverage-import; plugin-memory-limit; run-reattach; close-window-edit-lock; db-цепочка (db-cancel); ide-index/worker; net-status-line-ending-reads; python-console; build-console-batch-append; agent-events-lost; remote-reconnect; project-tree-stale-reload; SQL-таймер; GraphQL-группа; п.3 feat-b-minor-fixes; lsp-minor п.1.
 - Команды, уводимые с главного потока (fs-create-file, settings-keychain, mcp-settings, db-split, http-history, ssh-secret): код пишем параллельно, сливаем по одному из-за commands.snap и blocking_commands.rs.
-- Волна 2: attach-go-binary-scan и debug-цепочка не пересекаются с остальными ide-dap-файлами; lsp stale-generation и transient-open делят scope/server, их вести по очереди; usage-previews и profile-collect-cancel параллельно, но bindings.ts сливаем по очереди.
+- Волна 2: attach-go-binary-scan и debug-цепочка не пересекаются с остальными ide-dap-файлами; lsp stale-generation и transient-open делят scope/server, их вести по очереди; usage-previews и profile-collect-cancel параллельно, общих файлов у них нет.
 - Строго по очереди (одна задача за другой, не параллельно): documents.rs; exec.rs в ide-http; session.rs в ide-dap; runtime.rs плагинов; cli_process.rs; claude/mod.rs (launch и п.1); ide-tools/lib.rs; ide-db/conn.rs; цепочка ide-lsp; цепочка remote_dev.rs и rpc.rs; graphql/store.ts.
 
 Что идёт в каждой волне (число строк таблицы):
@@ -174,7 +174,7 @@ P3 в итоге остался только у пункта про импорт
 - Волна 2: 19 строк.
 - Волна 3: 56 строк.
 
-Волна 3 включает P1, которые стоят в конце цепочек (hung-server, dead-link, save-blocks-all-edits, tool-reinstall, hex BLOB, HTTP после 16 МиБ, п.5 и п.7 run-minor-fixes), все остальные P2 и два исследования с замером: review-x-workbench-startup-measure и замеры Inspect Code и Tree. Здесь же сводка по ним: Inspect Code и Tree сначала измеряем, потом решаем, чинить ли.
+Волна 3 включает P1, которые стоят в конце цепочек (hung-server, dead-link, save-blocks-all-edits, tool-reinstall, hex BLOB, HTTP после 16 МиБ, п.5 и п.7 run-minor-fixes), все остальные P2, P3 и исследования с замером: review-x-workbench-startup-measure и Tree. Tree сначала измеряем, потом решаем, чинить ли. Inspect Code измерили 2026-12-24, берём часть.
 
 ## Принятые решения по needs-decision
 
@@ -245,7 +245,7 @@ P3 в итоге остался только у пункта про импорт
 - review-net-ssh-dead-link-detection и review-net-ws-unbounded-queue: medium, у Codex P1.
 - review-feat-b-dotnet-build-aborts-nuget: оснований для P0 нет, P2. Во всей группе feat-b и ui P0 не подтвердили.
 - review-feat-b-minor-fixes: п.1 слит в graphql, п.5 слит в cross-feature-imports; п.3 (опрос навигации плагинов) поднят до P1, пакет был P2.
-- review-feat-b-inspect-code-regroup: сначала замер; универсальную квадратичность не доказали.
+- review-feat-b-inspect-code-regroup: P3, замер сделан, берём часть: `Map` в `mergeKinds` и отдельный компонент для `done`. Обычный прогон до 5 тысяч проблем не тормозит.
 - review-feat-b-python-console-output-cost: квадратичное копирование строк и полную переразметку DOM из кода не подтвердили.
 - review-lsp-keystroke-doc-copy: основное объяснение proposal ошибочно (async move использует только snap.version); критерий независимости от размера файла некорректен.
 - review-lsp-stale-generation-notifications: предложенная блокировка целого обработчика опасна. review-lsp-hung-server: механическое включение connect_bounded нельзя, его лимит 256 МиБ меньше потенциальной пачки.

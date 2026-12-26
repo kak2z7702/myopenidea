@@ -1,26 +1,24 @@
 # Индекс конфигурации Spring пересобирается целиком после любой сохранённой правки
 
-Тип — производительность. Нашли при статическом ревью main. Механизм виден в коде, размер стоимости не измеряли.
+Тип — производительность. Нашли при статическом ревью main, потом измерили: см. «Замер» в конце. Берём только точный предфильтр.
 
 ## Проблема
 
-1. Пользователь запускает Find Usages по любому символу Java (`references_streaming` в `crates/ide-lsp/src/lib.rs` при `project_wide` всегда добавляет поиск по конфигурации), делает Ctrl+клик внутри `@Value` или по ключу в `application.yml`. Расширение `java-usages` в JDT LS зовёт `ConfigurationCommand.index` и затем `build` (`java/java-usages/src/ai/openidea/configuration/ConfigurationCommand.java:225-318`).
+1. Пользователь запускает Find Usages по любому символу Java (`references_streaming` в `crates/ide-lsp/src/lib.rs` при `project_wide` всегда добавляет поиск по конфигурации), делает Ctrl+клик внутри `@Value` или по ключу в `application.yml`. Сам Find Usages показывает использования Java сразу, а индекса ждёт параллельно и крутит индикатор до его готовности. Переход по ключу ждёт индекс целиком. Расширение `java-usages` в JDT LS зовёт `ConfigurationCommand.index` и затем `build` (`java/java-usages/src/ai/openidea/configuration/ConfigurationCommand.java:225-318`).
 2. `build` обходит все корни исходников проекта и для каждой единицы компиляции читает `unit.getSource()`.
-3. Единица становится кандидатом, если в тексте есть `ConfigurationProperties`, `Value`, `getProperty` или `getRequiredProperty` (`ConfigurationCommand.java:286`). Проверка идёт по подстроке. `Value` входит в `getValue`, `valueOf`, `@JsonValue`, `ValueObject` и имена типов с этим словом, так что проходит почти каждый файл.
+3. Единица становится кандидатом, если в тексте есть `ConfigurationProperties`, `Value`, `getProperty` или `getRequiredProperty` (`ConfigurationCommand.java:286`). Проверка идёт по подстроке. `Value` входит в `getValue`, `@JsonValue`, `ValueObject` и имена типов с этим словом. В четырёх открытых проектах проходит 15–30% файлов, а `@Value` есть в единицах.
 4. Для каждого кандидата `Builder.parse` создаёт `ASTParser` с `setResolveBindings(true)` (около `ConfigurationCommand.java:367`). Это полное разрешение привязок на файл, до `MAX_UNITS = 20_000` файлов.
 5. Результат лежит в кэше по проекту, но валиден только при `cached.revision == REVISION` (`ConfigurationCommand.java:235` и дальше). `REVISION` одна статическая переменная на весь процесс JDT LS (`:34`).
 6. Слушатель `JavaCore.addElementChangedListener` увеличивает `REVISION`, когда `affects(delta)` истинно (`:53`). Для единицы компиляции флаг `F_CONTENT` не игнорируется (`:80-85`: его сбрасывают только для элементов выше единицы), поэтому любое сохранённое изменение любого `.java` в любом проекте поднимает счётчик.
-7. Здесь расходится: после одного сохранения в проекте A следующий запрос конфигурации в A (и в B тоже) не находит валидного кэша и заново читает и разбирает весь проект. Несохранённые правки меняют дайджест рабочих копий на каждое нажатие клавиши, и пересборка происходит и пока пользователь печатает в открытом файле.
-8. Дедлайн в 30 секунд есть только у фонового прогрева (`ConfigurationWarmup.java:35`). У запроса по требованию дедлайна нет, только токен отмены.
+7. Здесь расходится: после одного сохранения в проекте A следующий запрос конфигурации в A (и в B тоже) не находит валидного кэша, заново читает все файлы проекта и его зависимостей в рабочей области и разбирает кандидатов. Несохранённая правка меняет дайджест рабочих копий, и следующий запрос тоже пересобирает индекс. Сам набор текста пересборку не запускает: она идёт только по запросу.
+8. Дедлайн в 30 секунд есть только у фонового прогрева (`ConfigurationWarmup.java:35`). У запроса по требованию в расширении дедлайна нет, только токен отмены. Ждёт его IDE не дольше 30 секунд (`LONG_TIMEOUT` в `crates/ide-lsp/src/lib.rs`), после чего показывает результат без ключей конфигурации.
 
-Где именно проблема: счётчик ревизий общий для всех проектов и сбрасывает кэш на любое сохранение, а построение индекса разбирает почти все файлы с привязками вместо тех, где ключи действительно есть.
+Где именно проблема: счётчик ревизий общий для всех проектов и сбрасывает кэш на любое сохранение, а построение индекса разбирает с привязками в несколько раз больше файлов, чем нужно. Замер показал, что почти всё время уходит на второе.
 
 ## Что меняем
 
-- Делаем предфильтр точным. Вместо подстроки `Value` ищем `org.springframework.beans.factory.annotation`: без импорта или полного имени из этого пакета аннотацию `@Value` не написать. Остальные три подстроки (`ConfigurationProperties`, `getProperty`, `getRequiredProperty`) оставляем. Набор найденных ключей при этом не меняется.
-- Это первый и достаточный шаг. Два следующих берём, только если замер после него покажет, что пересборка всё ещё заметна.
-- Ведём ревизию по проекту (по `delta.getElement().getJavaProject()`), а не общую. Если получится, пересобираем только изменённые единицы, а не весь проект.
-- Даём запросу по требованию бюджет времени: по исчерпании отдаём то, что есть, с признаком `incomplete`, а не держим запрос.
+- Делаем предфильтр точным. Вместо подстроки `Value` ищем `org.springframework.beans.factory.annotation.Value` или `org.springframework.beans.factory.annotation.*`: без одного из них аннотацию `@Value` не написать. Одного имени пакета мало: под него попадает каждый файл с импортом `@Autowired`. Остальные три подстроки (`ConfigurationProperties`, `getProperty`, `getRequiredProperty`) оставляем. Набор найденных ключей при этом не меняется.
+- Больше ничего не меняем. Ревизию по проекту и бюджет времени не берём: после точного предфильтра пересборка заняла 0,4 с на проекте Spring Boot и 1,3 с на Dubbo.
 
 ## Не меняется
 
@@ -32,59 +30,113 @@
 ## Критерий проверки
 
 - `pnpm eval` по Java (навигация, использования) до и после: результаты те же, времена не хуже. Не запускали.
+- `java/java-usages/tests/configuration.py` проходит. С прототипом прошёл.
 - `language_smoke` для Java на фикстуре из `fixtures/` (`cargo test -p ide-host --test language_smoke -- --ignored --exact java`). Не запускали.
-- Замер: на Spring Boot проекте в несколько тысяч классов смотрим `parsedUnits` (его уже отдаёт расширение) и время первого запроса после сохранения одного символа. Не измеряли.
+- Замер: на Spring Boot проекте в несколько тысяч классов смотрим `parsedUnits` (его уже отдаёт расширение) и время первого запроса после сохранения одного символа. Измерили, см. «Замер».
 
 ## Открытые вопросы
 
-- Сколько файлов в реальных проектах проходит нынешний предфильтр и сколько пройдёт новый: не проверяли.
-- Хватит ли ревизии по проекту, или нужна пофайловая инвалидация: не проверяли, зависит от замера.
-- Нужен ли бюджет на запрос по требованию: что показывать пользователю при неполном индексе, надо решить вместе с тем, кто делает интерфейс навигации.
+- Сколько пользователей работает на jdtls: данных у нас нет.
+- Обход типов `@ConfigurationProperties` может не закончиться за 30 секунд (см. «Замер»). Это другая причина, предфильтр её не лечит. Ей занимается отдельный change `review-java-config-index-explosion`.
 
 ## Решение
 
-- Решение: берём.
-- Приоритет P2 (наша оценка, не измерение). Сложность: точный предфильтр S, ревизия по проекту и бюджет времени M.
-- Зависимости и общие файлы: `ConfigurationCommand.java`, `ConfigurationWarmup.java` в `java/java-usages/`. Меняется Java-расширение, нужна пересборка встроенных бандлов (`ide-sdk` / `ide-tools`). С остальными review-java-* общих файлов нет.
+- Решение: берём часть, только точный предфильтр.
+- Приоритет P3 (наша оценка): выигрыш большой, но только у тех, кто работает на jdtls. Сложность S.
+- Зависимости и общие файлы: `ConfigurationCommand.java` в `java/java-usages/`. Меняется Java-расширение, нужна пересборка встроенных бандлов (`ide-sdk` / `ide-tools`). С остальными review-java-* общих файлов нет.
 
 ## Сверка 2026-12-22
 
 Сверяли с upstream/main 87f5a2882 чтением кода, ничего не запускали.
 
-- Живой, польза средняя. По умолчанию Java обслуживает java-analyzer, jdtls — запасной (`fallback = true` в `languages/java.toml`), поэтому касается только тех, кто работает на jdtls. У них после каждого сохранения Find Usages запускает в jdtls разбор почти всех файлов проекта с привязками. Проект без Spring платит так же. #2011 убрал повторное чтение метаданных библиотек и показывает использования Java раньше, но поиск всё равно ждёт индекс до конца.
+- Живой, польза средняя. По умолчанию Java обслуживает java-analyzer, jdtls — запасной (`fallback = true` в `languages/java.toml`), поэтому касается только тех, кто работает на jdtls. У них после каждого сохранения первый Find Usages запускает в jdtls разбор с привязками 15–30% файлов. Проект без Spring платит так же: раннего выхода в `build` нет, это видно по коду. #2011 убрал повторное чтение метаданных библиотек и показывает использования Java раньше, но поиск всё равно ждёт индекс до конца.
 - Точный предфильтр: сложность S, риск низкий. Нужны пересборка `openidea-java-usages.jar` и версии расширения.
 - Доказательство: `parsedUnits` в ответе команды до и после, сценарий в `java/java-usages/tests/configuration.py`, `pnpm eval`.
 
 ## Текст для GitHub issue
 
-Title: Java: Spring configuration index re-parses nearly every file after any saved edit in any project
+Title: Java (jdtls): Spring configuration index parses far more files than needed after every edit
 
 **Summary**
 
-The configuration index of the `java-usages` JDT LS extension is invalidated by a single process-wide revision counter, and its lexical pre-filter lets almost every Java file through to a full binding-resolving parse. After one saved edit, the next configuration lookup rebuilds the index of the whole project. Found by code reading; the mechanism is clear from the code, the cost was not measured.
+With jdtls as the Java server, the first configuration lookup after any edit rebuilds the Spring configuration index of the `java-usages` extension. Its lexical pre-filter looks for the substring `Value`, so most of the files it parses with bindings have no configuration keys. On Apache DolphinScheduler (2,013 Java files visible from the API module) each rebuild takes 4.6 s. A precise filter brings it to 0.4 s with an identical index. The default server, java-analyzer, is not affected.
 
 **Mechanism**
 
-1. A configuration lookup (Ctrl+click on `@Value`, a key in `application.yml`, Find Usages) calls `ConfigurationCommand.build` (`java/java-usages/src/ai/openidea/configuration/ConfigurationCommand.java:225-318`).
-2. `build` reads every compilation unit of every source root with `unit.getSource()`.
-3. A file is a candidate if it contains the substring `ConfigurationProperties`, `Value`, `getProperty` or `getRequiredProperty` (`ConfigurationCommand.java:286`). `Value` matches `getValue`, `valueOf`, `@JsonValue`, `ValueObject` and so on, so nearly every file passes.
-4. Each candidate is parsed with `ASTParser` and `setResolveBindings(true)` (`Builder.parse`, about line 367), up to `MAX_UNITS = 20_000`.
-5. The cached index is reused only if `cached.revision == REVISION` (`:235`). `REVISION` is one static counter for the whole JDT LS process (`:34`).
-6. The element-change listener increments it when `affects(delta)` is true (`:53`). `F_CONTENT` is only masked for elements above compilation units (`:80-85`), so a saved change to any `.java` file in any project bumps it.
-7. After one save in project A, the next lookup in A (or B) misses the cache and re-reads and re-parses the whole project. Unsaved edits change the working-copy digest on every keystroke, so the same happens while typing.
-8. Only the background warm-up has a deadline (30 s, `ConfigurationWarmup.java:35`). An on-demand lookup is bounded only by the cancel token.
+1. Find Usages on any Java symbol, Go to Definition inside `@Value`, and Go to Definition or Find Usages on a configuration key call `ConfigurationCommand.build` (`java/java-usages/src/ai/openidea/configuration/ConfigurationCommand.java`).
+2. A saved or unsaved Java edit makes the cached index stale, so the next lookup rebuilds it.
+3. `build` reads every compilation unit of the project and its workspace dependencies. A file is a candidate if it contains `ConfigurationProperties`, `Value`, `getProperty` or `getRequiredProperty`. `Value` also matches `getValue`, `@JsonValue`, `ValueObject` and so on.
+4. Each candidate is parsed with `setResolveBindings(true)`. This is 97% of the rebuild time.
+
+Find Usages shows the Java usages first, but keeps loading until the index is ready. Navigation from a key shows nothing until then.
 
 **Expected vs actual**
 
-- Expected: a one-character save costs work proportional to the changed file; unrelated projects keep their index.
-- Actual: the whole project is re-read and most files re-parsed with bindings.
+- Expected: only files that can contain a configuration key are parsed with bindings.
+- Actual: 298 files are parsed where 36 are enough.
 
 **Proposed fix**
 
-- Use a precise pre-filter (`@Value(`, `@ConfigurationProperties`, `.getProperty(`, `.getRequiredProperty(`), ideally an AST check without bindings first and binding resolution only for hits.
-- Keep the revision per project and, if feasible, re-parse only changed units.
-- Give the on-demand build a time budget and return `incomplete` instead of blocking.
+Replace the `Value` substring with `org.springframework.beans.factory.annotation.Value` or `org.springframework.beans.factory.annotation.*`. The package name alone is not enough: it matches every file that imports `@Autowired` (231 files, 3.8 s).
 
-**How to verify**
+**Measurements**
 
-Not measured. Suggested: on a Spring Boot fixture with a few thousand classes, record `parsedUnits` (already returned to the client) and the time of the first lookup after a one-character save, before and after. For regressions in results, run `pnpm eval` (Java) and the Java `language_smoke` test. Neither was run for this issue.
+jdtls 1.63.0, Apple Silicon, 10 cores. First lookup after saving a one-character edit, median of 5:
+
+| Project | Now | Precise filter |
+|---|---|---|
+| DolphinScheduler, API module | 298 files, 4.6 s | 36 files, 0.4 s |
+| Dubbo 3.3.0 as one project | 443 files, 5.0 s | 90 files, 1.3 s |
+
+Dubbo was measured without `DubboConfigurationProperties.java`: the type walk in `Builder.bind` does not finish on it, with either filter. That is a separate problem.
+
+The index entries are the same before and after on DolphinScheduler. `java/java-usages/tests/configuration.py` passes with the change.
+
+## Замер
+
+25 декабря 2026, upstream/main b29db1b41. Вывод: берём часть, только точный предфильтр.
+
+Условия: macOS, Apple Silicon, 10 ядер, 32 ГБ, jdtls 1.63.0 на JDK 25, настройки из `languages/java.toml`, агент Lombok из репозитория. Закоммиченный jar побайтно совпадает со сборкой из исходников. Прототип отличается только фильтром и счётчиками времени. Прогрев не запускали.
+
+- DolphinScheduler, Spring Boot 2.7, 2663 файла Java. Проект импортировал сам jdtls через Maven: 126 модулей, зависимости скачались. Запрос идёт из модуля `dolphinscheduler-api`, вместе с зависимостями ему видно 2013 файлов.
+- Dubbo 3.3.0, 2270 файлов, один проект Eclipse без модулей Maven, библиотеки подключены.
+
+Сколько файлов проходит фильтр, простой подсчёт по всем исходникам вместе с тестами:
+
+| Проект | Файлов | Сейчас | Имя пакета | `.Value` или `.*` | Файлов с `@Value(` |
+|---|---|---|---|---|---|
+| DolphinScheduler | 2663 | 388 (15%) | 361 (14%) | 69 (3%) | 5 |
+| Nacos | 5502 | 1369 (25%) | 486 (9%) | 390 (7%) | 8 |
+| Halo | 1517 | 450 (30%) | 60 (4%) | 17 (1%) | 0 |
+| Dubbo | 3864 | 687 (18%) | 187 (5%) | 135 (3%) | 6 |
+
+Время запроса конфигурации на DolphinScheduler, n=5 на случай, медиана (максимум; p95 при таком числе повторов с ним совпадает):
+
+| Случай | Сейчас, 298 файлов | Имя пакета, 231 файл | `.Value` или `.*`, 36 файлов |
+|---|---|---|---|
+| После сохранения одного символа | 4,56 с (4,57) | 3,81 с (3,98) | 0,39 с (0,41) |
+| CPU на такой запрос | 6,2 с (6,6) | 5,3 с (8,3) | 0,46 с (0,73) |
+| При несохранённой правке | 4,54 с (4,55) | 3,80 с (3,81) | 0,40 с (0,41) |
+| После сохранения в модуле, от которого наш не зависит | 4,52 с (4,56) | 3,84 с (3,86) | 0,41 с (0,42) |
+| Find Usages по полю с ключом, после сохранения | 5,29 с (5,34) | 4,53 с (5,03) | 1,09 с (1,40) |
+| Повтор без изменений | 14 мс (16) | 13 мс (15) | 14 мс (15) |
+
+Закоммиченный jar, n=6: после сохранения 4,74 с (5,02), при несохранённой правке 4,69 с (5,20). Первый запрос после запуска сервера, по одному разу: 13,7 с с закоммиченным jar и 10,0 с с прототипом в нынешнем режиме. Из этих 10,0 с разбор занял 7,4 с, метаданные библиотек 1,6 с. С точным фильтром первый запрос не мерили.
+
+На Dubbo после сохранения, n=5: сейчас 443 файла и 5,00 с (5,14), с точным фильтром 90 файлов и 1,26 с (1,29).
+
+Что видит пользователь:
+
+- Обычный поиск использований индекс не задерживает: 0,20 с и отдельно, и одновременно с построением. Окно со списком появляется, но индикатор загрузки крутится ещё больше четырёх секунд. Если использований в Java нет, ответ «не найдено» ждёт индекс.
+- Переход из `@Value` и с ключа в `application.yml` до готовности индекса не показывает ничего.
+- Дополнение не страдает: 38–49 мс во время построения против 37–43 мс без него.
+
+Совпадение результатов: на DolphinScheduler все записи индекса одинаковы во всех трёх режимах, ключей и мест столько же. На Dubbo разошлась только одна запись, которую мы подложили нарочно: `import org.springframework.beans.factory. annotation.Value` с пробелом внутри имени. Обычный импорт, импорт со звёздочкой, полное имя и `@Value` на своей аннотации находятся. Использования составной аннотации не находятся и сейчас, Kotlin расширение не индексирует. `java/java-usages/tests/configuration.py` с точным фильтром проходит.
+
+Почему хватает предфильтра: 97% времени построения занимает разбор кандидатов. Ревизия по проекту сэкономила бы оставшиеся 0,4 с, и только после правки в чужом модуле. Бюджет времени при таких числах не нужен.
+
+Кого касается: тех, у кого Java обслуживает jdtls. Он включается, если java-analyzer не установлен, не запускается или несколько раз упал, и если jdtls выбран в настройках. Сколько таких людей, мы не знаем.
+
+Попутная находка, в этот change не входит. На Dubbo с классом `DubboConfigurationProperties` индекс не построился за 300 с. `Builder.bind` обходит типы полей и геттеров до глубины 12, а посещённые типы забывает при выходе из ветки, поэтому на связанных друг с другом типах перебор растёт взрывом. Без этого файла индекс построился за 10 с; все числа по Dubbo выше сняты без него. В IDE такой запрос оборвётся через 30 с, индекс не сохранится, и следующий запрос начнёт заново. Как часто такие классы встречаются в обычных проектах, не проверяли: в DolphinScheduler 13 файлов с `@ConfigurationProperties`, и там всё в порядке.
+
+Не проверяли: само приложение (мерили запросы к jdtls, поведение окна прочитали в коде), переход по ключу из YAML отдельным замером, проект совсем без Spring, Gradle, Windows и Linux, `pnpm eval` и `language_smoke`.
