@@ -1,0 +1,58 @@
+name: Windows badge test (temporary)
+on:
+  push:
+    branches: [ci/windows-badge-test]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probe:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, windows-11-arm] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Desktop
+        shell: pwsh
+        run: |
+          . ./ci-badge/lib.ps1
+          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select ProductName, DisplayVersion, CurrentBuild, UBR | Format-List
+          query session; whoami; [Environment]::UserInteractive; (Get-Process -Id $PID).SessionId
+          Get-Process explorer, StartMenuExperienceHost, ShellHost -ErrorAction SilentlyContinue | Select Name, Id, SessionId | Format-Table
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select pv
+          Shot 1-start
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 20; Shot 2-explorer }
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "resolution: $_" }
+          Start-Sleep 5
+          Start-Process notepad; Start-Process charmap; Start-Sleep 10
+          Shot 3-windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "probe-${{ matrix.os }}", path: shots }
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      # What `pnpm dev:app` passes, with a fixed port.
+      TAURI_CONFIG: '{"app":{"withGlobalTauri":true},"build":{"beforeDevCommand":"","devUrl":"http://localhost:1420"}}'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with: { components: clippy }
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { shared-key: badge, cache-on-failure: true }
+      - run: mkdir -p dist
+        shell: bash
+      - run: cargo build --locked -p openidea --bin openidea
+      - run: ls -la target/debug/*.exe target/debug/*.dll || true
+        shell: bash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: app, path: "target/debug/*.exe", retention-days: 3 }
+      - run: cargo test --locked -p openidea --lib app_badge
+        if: always()
+      - run: cargo clippy --locked -p openidea --all-targets -- -D warnings
+        if: always()
