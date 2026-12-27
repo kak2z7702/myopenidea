@@ -6,12 +6,12 @@ Glom 2; RestartExplorer
 $work = 'C:\badge'; New-Item -ItemType Directory -Force $work | Out-Null
 foreach ($p in 'go-app', 'ts-app', 'node-test-app') { Copy-Item -Recurse "fixtures\$p" $work }
 $env:RUST_LOG = 'info,openidea_lib::app_badge=debug'
-$app = Start-Process (Resolve-Path 'app\openidea.exe') -PassThru -RedirectStandardError app.err.log -RedirectStandardOutput app.out.log
+$app = Start-Process (Resolve-Path 'app\openidea.exe') -PassThru -NoNewWindow -RedirectStandardError app.err.log -RedirectStandardOutput app.out.log
 Until 420 { (Bridge js main 'const { useProject } = await import("/src/platform/project.ts"); return useProject.getState().settings ? "ready" : "wait"') -match 'ready' }
 Shot 00-welcome
 function Trust($w) { Until 180 { (Bridge press $w 'Trust Project') -match 'pressed' } }
 Bridge here main "$work\go-app"; Trust main
-Bridge open main "$work\ts-app"; Start-Sleep 15; Trust project-1
+Bridge open main "$work\ts-app"; Trust main; Start-Sleep 20
 Start-Sleep 10; Bridge windows
 
 Step '1 no tasks'; Look 01-none
@@ -28,7 +28,7 @@ Bridge js project-1 'await window.__TAURI__.window.getCurrentWindow().unminimize
 [Win]::Chord(0x11, 0x5B, 0x25); Look 10-desktop-1
 
 Step '7 new window and Settings while tasks wait'
-Bridge open main "$work\node-test-app"; Start-Sleep 15; Trust project-2
+Bridge open main "$work\node-test-app"; Trust main; Start-Sleep 20
 Bridge action main file.settings '"notifications"'; Start-Sleep 12; Bridge windows; Look 07-new-windows
 
 Step '9 the setting'
@@ -42,7 +42,7 @@ Step '6 Explorer restarts while tasks wait'; RestartExplorer; Look 06-explorer
 
 Step '11 themes, own icon, scale'
 Theme 0; Look 11-dark; Theme 1; Look 11-light
-Bridge js main 'const { commands } = await import("/src/platform/ipc.ts"); const png = (s) => { const c = document.createElement("canvas"); c.width = c.height = s; const g = c.getContext("2d"); g.fillStyle = "#d33"; g.fillRect(0, 0, s, s); g.fillStyle = "#fd0"; g.fillRect(s / 4, s / 4, s / 2, s / 2); return c.toDataURL("image/png").split(",")[1]; }; return await commands.appIconSet([png(256)])'
+Bridge js main 'const { commands } = await import("/src/platform/ipc.ts"); const png = (s) => { const c = document.createElement("canvas"); c.width = c.height = s; const g = c.getContext("2d"); g.fillStyle = "#d33"; g.fillRect(0, 0, s, s); g.fillStyle = "#fd0"; g.fillRect(s / 4, s / 4, s / 2, s / 2); return c.toDataURL("image/png").split(",")[1]; }; return await commands.appIconSet([16, 20, 24, 32, 40, 48, 64, 128, 256, 512, 1024].map(png))'
 Look 11-own-icon
 Bridge js main 'const { commands } = await import("/src/platform/ipc.ts"); return await commands.appIconSet(null)'
 foreach ($s in @(1, 125), @(2, 150), @(4, 200)) {
