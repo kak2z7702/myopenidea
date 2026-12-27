@@ -1,6 +1,8 @@
 # Черновик PR
 
-Ветка: `fix/agent-changes-uncommitted-base` в форке, от `upstream/main` 6d0957926. Не открываем, пока Алекс не скажет. Перед открытием перенести на свежий `main` и приложить снимки.
+Открыт 27 декабря: https://github.com/l0ng-ai/openidea/pull/14309 (ветка на 0a878031a). Снимки: ветка `pr-assets/agent-changes-base` в форке. В описании PR вместо списка снимков стоят ссылки на них, и отдельно сказано, какие проверки были до переноса на свежий main.
+
+Ветка: `fix/agent-changes-uncommitted-base` в форке, перенесена на `upstream/main` 679730a3e. Алекс сказал открыть 27 декабря.
 
 **Title:** `fix(agents): leave lines changed before a task out of its changes`
 
@@ -23,9 +25,9 @@ A file of yours that the task deleted or put back as committed is now among the 
 - [x] Settings / persisted data: the tasks in the screenshots were made by a build of main and opened by a build of this branch; the format is unchanged
 - [x] Backend / IPC: no types changed; `src/bindings.ts` differs in comments only
 - [x] Performance: listing 200 changed files among 1000 untracked ones of 10 KB took 107 ms before and 126 ms after (median of 15, debug build)
-- `cargo test -p ide-agent --lib`: 1208 passed, plus 1 run on its own; `cargo test -p ide-host --lib automation`: 3 passed
+- `cargo test -p ide-agent --lib`: 1211 passed, three of them on their own: two timing tests that are flaky here under load, and a Subversion test that relies on file permissions, run as a normal user; `cargo test -p ide-host --lib automation`: 3 passed
 - `cargo clippy -p ide-agent --all-targets -- -D warnings`, `cargo fmt --all --check`: clean
-- `pnpm vitest run` (in four shards): 44986 passed; `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`, `vite build`, `pnpm check:bundle`: pass
+- `pnpm vitest run`: 44986 passed before the rebase; after it, the suites of the changed files, 560 passed. `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`, `vite build`, `pnpm check:bundle`: pass
 
 ## Review focus
 
