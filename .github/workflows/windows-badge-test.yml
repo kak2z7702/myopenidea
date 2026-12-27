@@ -6,34 +6,41 @@ permissions:
   contents: read
   actions: read
 jobs:
-  probe:
-    strategy: { fail-fast: false, matrix: { os: [windows-latest, windows-11-arm] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+  drive:
+    needs: build
+    if: "!cancelled() && contains(github.event.head_commit.message, '[drive]')"
+    runs-on: windows-latest
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - name: Desktop
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { version: 11 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: echo "id=$(cat ci-badge/app-run.txt)" >> "$GITHUB_OUTPUT"
+        id: run
+        shell: bash
+      # Empty: the app that this run built.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: app, path: app, run-id: "${{ steps.run.outputs.id || github.run_id }}", github-token: "${{ github.token }}" }
+      - run: pnpm install --frozen-lockfile
+        env: { SKIP_INSTALL_SIMPLE_GIT_HOOKS: 1 }
+      - name: Drive
         shell: pwsh
         run: |
-          . ./ci-badge/lib.ps1
-          Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select ProductName, DisplayVersion, CurrentBuild, UBR | Format-List
-          query session; whoami; [Environment]::UserInteractive; (Get-Process -Id $PID).SessionId
-          Get-Process explorer, StartMenuExperienceHost, ShellHost -ErrorAction SilentlyContinue | Select Name, Id, SessionId | Format-Table
-          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select pv
-          Shot 1-start
-          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 20; Shot 2-explorer }
-          SetResolution 1920 1080
-          Start-Sleep 5
-          Start-Process notepad; Start-Process charmap; Start-Sleep 10
-          Shot 3-windows
+          $vite = Start-Process node -ArgumentList 'node_modules/vite/bin/vite.js --port 1420 --strictPort' -PassThru -WindowStyle Hidden -RedirectStandardOutput vite.log -RedirectStandardError vite.err.log
+          Start-Sleep 20; Get-Content vite.log
+          ./ci-badge/drive.ps1
+          Get-Content vite.err.log -Tail 20
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: "probe-${{ matrix.os }}", path: shots }
+        with: { name: probe-drive, path: shots, retention-days: 3 }
+
   # The pictures go to their own branch: only this job can write.
   publish:
-    needs: probe
-    if: always()
+    needs: drive
+    if: "!cancelled() && needs.drive.result != 'skipped'"
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
