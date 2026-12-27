@@ -35,8 +35,10 @@
 
 ## 5. Linux (crate openidea)
 
-- [ ] 5.1 До кода узнать на Ubuntu с GNOME и на KDE Plasma 6, у кого имя `com.canonical.Unity` и рисуется ли число. Проверка: записаны вывод `busctl --user status com.canonical.Unity`, версии и результат пробного сигнала из соединения, которое остаётся открытым. Если имя свободно, а число рисуется, поправить признак поддержки в design.
-- [ ] 5.2 Написать отправку через `gio`, слежение за именем и имя ярлыка из `launcher::locate`, добавить `launcher_badge` в `AppInfo` (в веб-версии `false`) и заполнять по нему `appBadge`. Проверка: `cargo nextest run -p openidea -E 'test(app_badge)'` на Linux → верные `application://OpenIDEA.desktop`, `count` и `count-visible`; без владельца имени, в AppImage и Flatpak поддержки нет.
+Код лежит в ветке `feat/agent-tasks-launcher-badge` форка, черновик PR в `pr-3-draft.md`. В отладочной сборке проверено на Ubuntu Dock и KDE Plasma 5.27, для 5.3 осталось пройти то же с установленным пакетом deb или rpm.
+
+- [x] 5.1 До кода узнать на Ubuntu с GNOME и на KDE Plasma (сделано на 5.27, Plasma 6 нет в Ubuntu 24.04), у кого имя `com.canonical.Unity` и рисуется ли число. Проверка: записаны вывод `busctl --user status com.canonical.Unity`, версии и результат пробного сигнала из соединения, которое остаётся открытым. Если имя свободно, а число рисуется, поправить признак поддержки в design.
+- [x] 5.2 Написать отправку через `gio`, слежение за именем и имя ярлыка из `launcher::locate`, добавить `launcher_badge` в `AppInfo` (в веб-версии `false`) и заполнять по нему `appBadge`. Проверка: `cargo nextest run -p openidea -E 'test(app_badge)'` на Linux → верные `application://OpenIDEA.desktop`, `count` и `count-visible`; без владельца имени, в AppImage и Flatpak поддержки нет.
 - [ ] 5.3 Пройти на настоящей машине с пакетом deb или rpm: число, перезапуск дока, выход из IDE, рабочий стол без поддержки. Проверка: снимок числа и снимок Settings без галочки приложены к PR.
 
 ## 6. Сверка перед archive
