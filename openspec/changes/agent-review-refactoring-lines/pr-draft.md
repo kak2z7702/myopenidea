@@ -1,8 +1,8 @@
 # Черновик PR
 
-Не открываем, пока не скажет Алекс. Перед открытием: ребейз на свежий `main`, повтор проверок, поиск чужого PR о том же. От PR про отмену переименования и про лимит очереди не зависит, с обеими ветками сливается без конфликтов.
+Алекс 27 декабря сказал открыть. Ветка стоит на `main` 7f18ecc4b, где уже есть лимит очереди (PR 14355). С PR 14356 сливается без конфликтов.
 
-Проверки сделаны на коммите 7f174ecf.
+Проверки сделаны на коммите f8709490.
 
 **Title:** `fix(agents): don't count a line of the user's refactoring as the agent's`
 
@@ -21,9 +21,9 @@ Repeated runs showed the opposite case too: the queue knew of the edit, but the 
 
 ## How it was verified
 
-- Bug fix, new test `agent_review_a_refactoring_during_a_turn_is_the_users` in `crates/ide-host/tests/integration/agent_review.rs`: a refactoring changes a line in 200 files with an agent's change waiting, while the files are read again and again. On `main` it failed 25 of 25 runs, with the user's line among the agent's in 11 to 25 files in the runs I looked at. Here it passed 60 of 60, 3 at a time.
-- `cargo test -p ide-host --test integration agent_review`: 76 passed, 1 failed. `agent_review_commit_of_a_filtered_file_accepts_the_users_only` fails there on `main` too: Git on that machine is set up not to run filter programs while comparing files.
-- `cargo test -p ide-agent --lib`: 1239 passed, 0 failed, 6 ignored.
+- Bug fix, new test `agent_review_a_refactoring_during_a_turn_is_the_users` in `crates/ide-host/tests/integration/agent_review.rs`: a refactoring changes a line in 200 files with an agent's change waiting, while the files are read again and again. On `main` (c4ea8e60a) it failed 25 of 25 runs, with the user's line among the agent's in 11 to 25 files in the runs I looked at. Here it passed 60 of 60, 3 at a time.
+- `cargo test -p ide-host --test integration agent_review`: 78 passed, 0 failed.
+- `cargo test -p ide-agent --lib`: 1245 passed, 0 failed, 6 ignored.
 - `cargo fmt --all --check` and `cargo clippy -p ide-agent -p ide-host --all-targets -- -D warnings` are clean.
 - Not run: the whole workspace, macOS and Windows, the app with a real agent.
 - No visible change.
@@ -31,7 +31,7 @@ Repeated runs showed the opposite case too: the queue knew of the edit, but the 
 ## Review focus
 
 - `State::unwritten`: a file is skipped from the IDE's edit until its document is saved, reloaded or closed.
-- Not fixed here: undo and redo of a refactoring write closed files without telling the queue, so while an agent works that text can still be counted as the agent's.
+- Not fixed here: undo and redo of a refactoring write closed files without telling the queue, so while an agent works that text can still be counted as the agent's. #14356 adds the message this needs. The two branches merge without conflicts.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
