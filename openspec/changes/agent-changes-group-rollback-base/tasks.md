@@ -16,7 +16,7 @@
 - [x] 2.2 `git mv` файла из `before`. Проверка: `cargo nextest run -p ide-agent -E 'test(the_group_view_compares_a_renamed_file)'`, проходит.
 - [x] 2.3 Нетронутый файл, часть правок которого закоммитили, в список не попадает. Проверка: `cargo nextest run -p ide-agent -E 'test(only_committed_in_part)'`, проходит.
 - [x] 2.4 `dropsEarlierEdits`. Проверка: `cargo nextest run -p ide-agent -E 'test(tells_which_rollbacks_drop) or test(going_back_to_a_commit)'`, назван только файл, где правки не вошли в коммит.
-- [ ] 2.5 Обновить привязки. Проверка: `pnpm gen:bindings && git diff src/bindings.ts`, добавлены два необязательных поля.
+- [x] 2.5 Обновить привязки. Проверка: `pnpm gen:bindings && git diff src/bindings.ts`, добавлены два необязательных поля.
 
 ## 3. Фронтенд
 
@@ -28,8 +28,9 @@
 - [ ] 4.1 Перенести ветку на итог `agent-changes-uncommitted-base`, повторить тесты групп 1–3. Проверка: `cargo nextest run -p ide-agent`, проходит.
 - [ ] 4.2 Rust. Проверка: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo nextest run --workspace`, всё проходит.
 - [ ] 4.3 Фронтенд. Проверка: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`, `pnpm test`, `pnpm build`, `pnpm check:bundle`, спеки `e2e/agent*.spec.ts`, всё проходит.
-- [ ] 4.4 Снимки списка, diff и диалога в Islands Light и Islands Dark, диалог ещё и в узком окне. Проверка: диалог с предупреждением и без него читается, имена файлов не вылезают за край.
-- [ ] 4.5 Шаги 1–7 с настоящим агентом в приложении. Проверка: diff показывает одну строку, после отката в файле `base, mine, agent`.
+- [ ] 4.4 Снимки списка, diff и диалога до и после, с последнего коммита ветки, в Islands Light и Islands Dark, диалог ещё и в узком окне. Проверка: диалог с предупреждением и без него читается, имена файлов не вылезают за край.
+- [x] 4.5 Шаги 1–7 в приложении на Linux (Xvfb), вместо агента скрипт по ACP, который правит файлы и коммитит. Проверка: diff показывает одну строку, после отката на диске содержимое коммита.
+- [ ] 4.6 То же с настоящим агентом на Mac. Проверка: тот же результат.
 
 ## 5. Документация и PR
 
