@@ -78,7 +78,7 @@ $n = Start-Process notepad -PassThru; Start-Sleep 4; [void][Win]::SetForegroundW
 Bridge fake main 2 0 0
 Bridge js main 'const { flashTaskbarForRequest } = await import("/src/features/agents/taskbarFlash.ts"); flashTaskbarForRequest(); return document.hasFocus()'
 foreach ($i in 1..8) { Shot "13-flash-$i"; Start-Sleep -Milliseconds 350 }
-Taskbar; Bridge fake main 0 0 0; Look 13-answered
+Taskbar; Bridge fake main 0 0 0; Look 13-answered; Start-Sleep 5; Look 13-answered-later
 
 Step 'end'; Bridge windows; "app still runs: $(-not $app.HasExited)"
 Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue

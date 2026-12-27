@@ -120,14 +120,14 @@ mod native {
                 WindowsAndMessaging::HICON,
             },
         },
-        core::{HSTRING, PCWSTR},
+        core::{HSTRING, w},
     };
     use windows_sys::Win32::{
         Foundation::{LPARAM, LRESULT, WPARAM},
         UI::{
             HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi},
             Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass},
-            WindowsAndMessaging::{DestroyIcon, RegisterWindowMessageW, SM_CXSMICON, WM_NCDESTROY},
+            WindowsAndMessaging::{DestroyIcon, RegisterWindowMessageW, SM_CXSMICON, WM_DPICHANGED, WM_NCDESTROY},
         },
     };
 
@@ -181,7 +181,8 @@ mod native {
         unsafe { taskbar.HrInit() }?;
         let size = unsafe { GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForWindow(hwnd as _)) };
         let Some((edge, picture)) = sheet::picture(total, size.max(0) as usize) else {
-            return unsafe { taskbar.SetOverlayIcon(window, HICON::default(), PCWSTR::null()) };
+            // Not null: screen readers would go on reading the last number.
+            return unsafe { taskbar.SetOverlayIcon(window, HICON::default(), w!("")) };
         };
         let icon = crate::app_icon::create_icon(picture, edge as i32);
         if icon.is_null() {
@@ -206,8 +207,8 @@ mod native {
             unsafe { RemoveWindowSubclass(hwnd, Some(window_proc), SUBCLASS) };
         }
         let result = unsafe { DefSubclassProc(hwnd, message, wparam, lparam) };
-        // 0: the message could not be registered.
-        if message != 0 && message == *BUTTON_CREATED {
+        // Another scale needs another picture. 0: the message could not be registered.
+        if message == WM_DPICHANGED || (message != 0 && message == *BUTTON_CREATED) {
             report(show_on_button(hwnd as usize, TOTAL.load(Ordering::Relaxed)));
         }
         result
