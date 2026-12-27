@@ -25,7 +25,7 @@
 
 ## 4. Проверки перед PR
 
-- [ ] 4.1 Перенести ветку на итог `agent-changes-uncommitted-base`, повторить тесты групп 1–3. Проверка: `cargo nextest run -p ide-agent`, проходит.
+- [x] 4.1 Перенести ветку на итог `agent-changes-uncommitted-base`, повторить тесты групп 1–3. Проверка: `cargo nextest run -p ide-agent`, проходит.
 - [ ] 4.2 Rust. Проверка: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo nextest run --workspace`, всё проходит.
 - [ ] 4.3 Фронтенд. Проверка: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`, `pnpm test`, `pnpm build`, `pnpm check:bundle`, спеки `e2e/agent*.spec.ts`, всё проходит.
 - [ ] 4.4 Снимки списка, diff и диалога до и после, с последнего коммита ветки, в Islands Light и Islands Dark, диалог ещё и в узком окне. Проверка: диалог с предупреждением и без него читается, имена файлов не вылезают за край.
