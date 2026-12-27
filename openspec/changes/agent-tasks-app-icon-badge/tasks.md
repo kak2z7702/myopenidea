@@ -26,11 +26,11 @@
 
 ## 4. Windows (crate openidea)
 
-Черновик кода лежит в ветке `feat/agent-tasks-taskbar-badge` форка. На Windows его ещё не собирали.
+Код лежит в ветке `feat/agent-tasks-taskbar-badge` форка, черновик PR в `pr-2-draft.md`. 27.12.2026 собран и проверен на Windows Server 2025 в GitHub Actions, итоги в `test-windows-results.md`. Для 4.4 осталось пройти сценарии с настоящим агентом и Narrator.
 
 - [x] 4.1 Лист картинок 1–9 и «9+» в четырёх размерах из `scripts/gen-icons.ts`. Проверка: второй запуск `node scripts/gen-icons.ts --badges` не меняет файлы; тест читает из каждого листа 10 разных клеток нужного размера.
-- [ ] 4.2 Вынести создание `HICON` из `app_icon.rs` и написать отдельную функцию «картинка и описание на кнопке окна». Проверка: `cargo clippy -p openidea --all-targets -- -D warnings` на Windows → без замечаний, тесты `app_icon` проходят.
-- [ ] 4.3 Ставить общее число каждому окну при изменении и заново по `TaskbarButtonCreated`, включить `appBadge` на Windows, картинка «9+», строки про Windows в `docs/{en,zh}/reference/settings.mdx` и `docs/{en,zh}/guide/agents.mdx`. Проверка: `cargo test -p openidea app_badge` → число, картинка и описание верны для 0, 1, 9, 10 и 120 задач; `pnpm vitest run src/platform/platformInfo.test.ts` → `appBadge` на Windows `true`.
+- [x] 4.2 Вынести создание `HICON` из `app_icon.rs` и написать отдельную функцию «картинка и описание на кнопке окна». Проверка: `cargo clippy -p openidea --all-targets -- -D warnings` на Windows → без замечаний, тесты `app_icon` проходят.
+- [x] 4.3 Ставить общее число каждому окну при изменении и заново по `TaskbarButtonCreated`, включить `appBadge` на Windows, картинка «9+», строки про Windows в `docs/{en,zh}/reference/settings.mdx` и `docs/{en,zh}/guide/agents.mdx`. Проверка: `cargo test -p openidea app_badge` → число, картинка и описание верны для 0, 1, 9, 10 и 120 задач; `pnpm vitest run src/platform/platformInfo.test.ts` → `appBadge` на Windows `true`.
 - [ ] 4.4 Пройти `test-windows.md` на настоящей машине с Windows. Проверка: у каждого сценария итог и доказательство в `test-windows-results.md`, снимки приложены к PR, отличия от design записаны в design и в документацию.
 
 ## 5. Linux (crate openidea)

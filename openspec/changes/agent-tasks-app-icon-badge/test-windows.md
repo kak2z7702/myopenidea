@@ -4,7 +4,7 @@
 
 Проверяем второй из трёх PR по issue 13781 в `l0ng-ai/openidea`. Первый, для macOS, уже влит (PR 14226). Требования лежат в `specs/agent-app-icon-badge/spec.md`, раздел «Кнопка в панели задач Windows», решения в `design.md`. Закрываем задачу 4.4 из `tasks.md`.
 
-Код пока черновой: на Windows его не собирали. Модуль, который ставит значок, проверен clippy для Windows отдельно от приложения.
+Код уже проверен на Windows Server 2025 в GitHub Actions, итоги в `test-windows-results.md`. На обычной Windows 11 остались сценарии 11–14.
 
 ## Что где проверяется
 
