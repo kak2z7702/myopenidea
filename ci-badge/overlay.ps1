@@ -19,13 +19,13 @@ public static class Overlay {
 '@
 $n = Start-Process charmap -PassThru; Start-Sleep 5; $h = $n.MainWindowHandle
 $icon = [Overlay]::LoadIcon([IntPtr]::Zero, [IntPtr]32516)
-function Try($what, $i, $text) { "`n--- $what"; "hr $([Overlay]::Set($h, $i, $text))"; Start-Sleep 2; Taskbar | Select-String Character }
-Try 'icon' $icon 'five tasks'
-Try 'null text' ([IntPtr]::Zero) ([NullString]::Value)
-Try 'icon' $icon 'five tasks'
-Try 'empty text' ([IntPtr]::Zero) ''
-Try 'icon' $icon 'five tasks'
-Try 'icon with empty text' $icon ''
-Try 'then null' ([IntPtr]::Zero) ([NullString]::Value)
-Try 'icon' $icon 'five tasks'
-Try 'space' ([IntPtr]::Zero) ' '
+function Attempt($what, $i, $text) { "`n--- $what"; "hr $([Overlay]::Set($h, $i, $text))"; Start-Sleep 2; Taskbar | Select-String Character }
+Attempt 'icon' $icon 'five tasks'
+Attempt 'null text' ([IntPtr]::Zero) ([NullString]::Value)
+Attempt 'icon' $icon 'five tasks'
+Attempt 'empty text' ([IntPtr]::Zero) ''
+Attempt 'icon' $icon 'five tasks'
+Attempt 'icon with empty text' $icon ''
+Attempt 'then null' ([IntPtr]::Zero) ([NullString]::Value)
+Attempt 'icon' $icon 'five tasks'
+Attempt 'space' ([IntPtr]::Zero) ' '
