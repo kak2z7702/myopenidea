@@ -1,6 +1,6 @@
 # Черновик PR
 
-Не открыт, ждёт слова Алекса. Проверки сделаны на коммите 86f591a1 от `main` 327978ef.
+Открыт 28 декабря: PR 14572 в l0ng-ai/openidea. Проверки сделаны на коммите 86f591a1 от `main` 327978ef.
 
 **Title:** `fix(agents): don't count lines of an undone refactoring as the agent's`
 
