@@ -92,6 +92,7 @@
 | review-run-npm-prefix-lock                    | fix/npm-prefix-lock                 | 8b6c11c4f | нет   | https://github.com/l0ng-ai/openidea/pull/13267 | смержен                 | 2026-12-24   | из review-run-minor-fixes п.6; смержен 2026-12-24 05:30 UTC; change заархивирован. Windows не подтверждён.                                                                                                                                                                                                                                                                                                                                                                                         |
 | review-ui-lazy-view-retry                     | fix/lazy-view-retry                 | 40e26cb03 | нет   | нет                                            | обсуждение              | 2026-12-24   | из review-ui-minor-fixes п.3; ветка локальная, PR не открываем: на сборке автоповтор не помогает в WebKit, а в Chromium окно возвращается без стилей. Нужно решение мейнтейнера, подробности в proposal.                                                                                                                                                                                                                                                                                           |
 | review-agents-reload-loses-background-report  | fix/reload-after-background-task    | ef14cbd8c | нет   | https://github.com/l0ng-ai/openidea/pull/14113 | смержен                                | 2026-12-26   | гонка в конце хода: перезапуск сессии терял отчёт о фоновой задаче; worktree .worktrees/rv-task-sync; PR идёт перед review-agents-task-file-fsync                                                                                                                                                                                                                                                                                                                                                  |
+| review-mcp-agents-md-in-place-write           | fix/agents-md-failed-write          | c27e9c71  | нет   | нет                                            | ветка готова (локально, не отправлена) | 2026-12-28   | нет в triage; из review-mcp-minor-fixes п.1; ветка выложена в форк, PR не открыт, ждёт слова Алекса; черновик в pr-draft.md рядом со спекой                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Очередь и остальные change'и
 
@@ -159,7 +160,6 @@
 | review-x-workbench-startup-measure             | P2        | 3     | не берём (наше решение) | нет   | нет                                            | на вопрос ответил чужой PR #12273, смержен 2026-12-23; change заархивирован 2026-12-24                                                                                                                     |
 | review-agents-task-file-fsync                  | нет       | нет   | смержен                 | нет   | https://github.com/l0ng-ai/openidea/pull/14149 | 2026-12-26: сброс в write_file при каждом сохранении, +5 мс на медианном файле, +46 мс на 97 МБ; тест, который падает до правки, только на macOS; ветка fix/agent-task-file-sync; lib.rs правит и PR #13655 |
 | review-vcs-shelve-fsync                        | нет       | нет   | не начат                | нет   | нет                                            | нет в review-triage.md; из review-vcs-minor-fixes п.4                                                                                                                                                      |
-| review-mcp-agents-md-in-place-write            | нет       | нет   | не начат                | нет   | нет                                            | нет в review-triage.md; из review-mcp-minor-fixes п.1                                                                                                                                                      |
 
 ## Порядок работы
 
@@ -178,7 +178,6 @@
    - review-eb-py-import-invalidate: сначала решить, нужен ли он после #14427;
    - review-feat-a-minor-fixes, доступность и локализация;
    - review-vcs-shelve-fsync;
-   - review-mcp-agents-md-in-place-write;
    - review-data-minor-fixes, п.2 (ClickHouse);
    - review-feat-a-plugin-log-tail-duplicates;
    - review-feat-b-inspect-code-regroup;
