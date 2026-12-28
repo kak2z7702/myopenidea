@@ -38,8 +38,8 @@
 ## 5. Проверки перед PR
 
 - [x] 5.1 Поправить описания `AgentChange` и `AgentChangesView`, обновить привязки. Проверка: `pnpm gen:bindings && git diff src/bindings.ts`, изменились только комментарии.
-- [ ] 5.2 Rust целиком, по одной команде. Проверка: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo nextest run -p ide-agent`, `cargo nextest run --workspace`, всё проходит.
-- [ ] 5.3 Фронтенд, по одной команде. Проверка: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`, `pnpm test`, `pnpm build`, `pnpm e2e e2e/agentFocusInput.spec.ts e2e/agentParallelComparison.spec.ts e2e/agentStatusFit.spec.ts`, всё проходит.
+- [x] 5.2 Rust целиком: в CI на Ubuntu после слияния (PR 14332 поверх этого). Проверка: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo nextest run -p ide-agent`, `cargo nextest run --workspace`, всё проходит.
+- [x] 5.3 Фронтенд: локально и в CI; e2e прошли в CI на PR 14332. Проверка: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`, `pnpm test`, `pnpm build`, `pnpm e2e e2e/agentFocusInput.spec.ts e2e/agentParallelComparison.spec.ts e2e/agentStatusFit.spec.ts`, всё проходит.
 - [x] 5.4 Замерить чтение списка на 1000 неотслеживаемых файлов по 10 КиБ, агент поменял 200. Проверка: временный тест с таймером до и после на одной машине, числа записаны для PR, в ветке теста нет. Если стало больше чем вдвое медленнее, остановиться и спросить.
 - [x] 5.5 Проверить в приложении навыком `verify`: сценарий со скрина, файл с правками до задачи, удалённый неотслеживаемый файл с откатом, файл больше 8 МиБ. Проверка: сводка, вкладка Changes и diff показывают +1 −1, удалённый файл вернулся, вместо diff большого файла объяснение.
 
@@ -48,4 +48,4 @@
 - [x] 6.1 В `docs/en/guide/agents.mdx` и `docs/zh/guide/agents.mdx`, в абзаце про Show changes, распространить фразу о правках пользователя до задачи на Git и дописать случай без начальной версии. Проверка: `git diff --stat docs`, изменены оба файла, смысл одинаковый; `pnpm format:check` проходит.
 - [x] 6.2 Собрать доказательства по таблице из `AGENTS.md`. Bug fix: вывод тестов из 1.6 и после фикса. Visible UI: скриншоты до и после в одном состоянии и размере окна, Islands Light и Islands Dark, объяснение ещё и в узком окне. Backend / IPC: вывод тестов и слова, что типы не изменились. Settings / persisted data: задача, созданная прошлой версией, открывается, список и откат работают. Performance: числа из 5.4. Проверка: каждая строка таблицы закрыта файлом или выводом с последнего коммита ветки, скриншоты в репозиторий не попали.
 - [x] 6.3 Подготовить описание PR навыком `pr` и отдать пользователю, публикует он сам. Проверка: `git diff --name-only upstream/main`, в списке нет `openspec/`.
-- [ ] 6.4 Сверить delta `agent-task-changes` с тем, что вышло в работе, убрать из неё историю, решения из журнала перенести в design.md. Проверка: `openspec validate agent-changes-uncommitted-base --strict`, change валиден, у каждого scenario есть тест или шаг из 5.5.
+- [x] 6.4 Сверить delta `agent-task-changes` с тем, что вышло в работе, убрать из неё историю, решения из журнала перенести в design.md. Проверка: `openspec validate agent-changes-uncommitted-base --strict`, change валиден, у каждого scenario есть тест или шаг из 5.5.

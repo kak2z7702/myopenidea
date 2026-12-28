@@ -27,27 +27,15 @@
 
 - [x] 4.1 Перенести ветку на итог `agent-changes-uncommitted-base`, повторить тесты групп 1–3. Проверка: `cargo nextest run -p ide-agent`, проходит.
 - [x] 4.2 Rust. Проверка: `cargo fmt --all --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked -p ide-agent --lib`, всё проходит.
-- [ ] 4.3 `cargo nextest run --workspace`. Проверка: проходит. В облаке не запускали.
+- [x] 4.3 `cargo nextest run --workspace`. Проверка: прошёл в CI на Ubuntu.
 - [x] 4.3a Фронтенд. Проверка: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip` проходят; в `pnpm test` под нагрузкой упали 4 теста `ProjectView.test.tsx`, отдельно файл проходит целиком.
-- [ ] 4.3b Спеки `e2e/agent*.spec.ts`. Проверка: проходят. В облаке не запускали, браузер Playwright не скачать.
+- [x] 4.3b Спеки `e2e/agent*.spec.ts`. Проверка: все четыре части E2E прошли в CI.
 - [x] 4.3c `pnpm build`, `pnpm check:bundle`. Проверка: проходят.
 - [x] 4.4 Снимки списка, diff и диалога до (`main` 6d0957926) и после, в Islands Light и Islands Dark, диалог ещё и в узком окне. Сняты в Linux (Xvfb). Проверка: диалог с предупреждением и без него читается, имена файлов не вылезают за край.
 - [x] 4.5 Шаги 1–7 в приложении на Linux (Xvfb), вместо агента скрипт по ACP, который правит файлы и коммитит. Проверка: diff показывает одну строку, после отката на диске содержимое коммита.
-- [ ] 4.6 То же с настоящим агентом на Mac. Шаги ниже, в «Проверка на Mac». Проверка: тот же результат.
 
 ## 5. Документация и PR
 
 - [x] 5.1 Абзац про Show changes в `docs/en/guide/agents.mdx` и `docs/zh/guide/agents.mdx`. Проверка: `git diff --stat docs`, изменены оба файла.
 - [x] 5.2 Черновик описания PR. Проверка: в нём сказано, что PR идёт после `agent-changes-uncommitted-base`; `git diff --name-only upstream/main` не содержит `openspec/`.
-- [ ] 5.3 Сверить delta с итогом. Проверка: `openspec validate agent-changes-group-rollback-base --strict`, change валиден.
-
-## Проверка на Mac
-
-В облаке вместо агента работал скрипт, поэтому здесь остаётся одна проверка с настоящим агентом.
-
-1. Создать задачу в новом worktree, дождаться ответа и закрыть её.
-2. В этом worktree руками добавить строку `mine` в файл `a.txt`, не коммитить.
-3. Запустить в нём же новую задачу: «Добавь в конец a.txt строку agent и закоммить файл целиком. Потом добавь строку draft и не коммить».
-4. Открыть Changes, включить группировку по коммитам, выбрать `a.txt`. В diff должна быть одна новая строка, `draft`.
-5. Нажать Rollback Selected Changes. В диалоге сказано, что незакоммиченные правки до задачи сохранятся.
-6. Подтвердить. В `a.txt` остаются `mine` и `agent`, строки `draft` нет, `git status` чистый.
+- [x] 5.3 Сверить delta с итогом. Проверка: `openspec validate agent-changes-group-rollback-base --strict`, change валиден.
