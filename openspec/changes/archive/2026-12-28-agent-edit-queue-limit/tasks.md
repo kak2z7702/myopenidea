@@ -14,4 +14,4 @@
 - [x] 3.1 Тест `agent_review_queue_has_a_total_size`: на main падает, с фиксом проходит
 - [x] 3.2 Тесты `review::files` и чтение очереди, сохранённой без лимита
 - [x] 3.3 Снимок уведомления в Islands Light и Islands Dark
-- [x] 3.4 Полные проверки из `pr-draft.md`
+- [x] 3.4 `ide-agent` и тесты ревью `ide-host`, clippy этих двух crates, fmt, typecheck, lint, format:check, knip, тесты затронутого фронтенда

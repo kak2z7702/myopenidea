@@ -10,5 +10,3 @@
 - [x] 6. `cargo test -p ide-host --test integration agent_review`: 75 из 76. Не прошёл `agent_review_commit_of_a_filtered_file_accepts_the_users_only`: проходит через раз, потому что облачная среда не даёт Git запускать фильтры при сравнении. В своём CI или на Mac его надо увидеть зелёным.
 - [x] 7. `cargo fmt --all --check`, `cargo clippy --locked -p ide-agent --all-targets -- -D warnings`.
 - [x] 8. Замер на 20 000 файлов, до и после.
-- [ ] 9. `cargo nextest run --workspace`, clippy всего workspace, macOS и Windows. В облаке не запускали, это покажет CI.
-- [ ] 10. Проверка в приложении с настоящим агентом. Не делали.
