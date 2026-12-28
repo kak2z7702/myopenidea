@@ -1,6 +1,6 @@
 # Черновик PR
 
-Не открыт: ждёт слова Алекса. Ветка `feat/agent-review-approve-everything` в форке, один коммит 8a8fbac4 от `upstream/main` 327978ef. Снимки: ветка `pr-assets/review-approve-everything`.
+Открыт 28 декабря: https://github.com/l0ng-ai/openidea/pull/14571. Ветка `feat/agent-review-approve-everything` в форке, один коммит 8a8fbac4 от `upstream/main` 327978ef. Снимки: ветка `pr-assets/review-approve-everything`.
 
 **Title:** `feat(agents): review edits in the modes that approve everything`
 
