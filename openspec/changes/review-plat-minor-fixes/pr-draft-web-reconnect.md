@@ -1,6 +1,6 @@
 # Черновик PR: пункт 7, переподключение веб-версии
 
-PR ещё не открыт, ждёт слова Алекса. Ветка `fix/web-bridge-reconnect-early-close` в форке, один коммит 47828b7d от `upstream/main` 2b2847d3.
+Открыт 29 декабря по слову Алекса: https://github.com/l0ng-ai/openidea/pull/14777. Текст в PR совпадает с этим. Ветка `fix/web-bridge-reconnect-early-close` в форке, один коммит 47828b7d от `upstream/main` 2b2847d3.
 
 Первое подключение не меняли: это `review-core-minor-fixes`, пункт 2, там нужно решение мейнтейнера.
 
