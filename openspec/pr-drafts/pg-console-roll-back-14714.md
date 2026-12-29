@@ -1,6 +1,6 @@
 # Черновик PR
 
-Ждёт слова Алекса. Ветка `fix/pg-console-roll-back-after-error` в форке, один коммит 9598c13d от `upstream/main` 99fed337.
+Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14752. Ветка `fix/pg-console-roll-back-after-error` в форке, один коммит 9598c13d от `upstream/main` 99fed337.
 
 **Title:** `fix(database): enable Roll Back after a failed statement in a manual PostgreSQL console`
 
