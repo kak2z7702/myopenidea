@@ -1,6 +1,6 @@
 # Черновик PR: пункт 5, проверка обновлений
 
-PR ещё не открыт, ждёт слова Алекса. Ветка `fix/tool-update-check-bounded` в форке, один коммит ec43c173 от `upstream/main` 2b2847d3.
+Открыт 29 декабря по слову Алекса: https://github.com/l0ng-ai/openidea/pull/14779. Текст в PR совпадает с этим. Ветка `fix/tool-update-check-bounded` в форке, один коммит ec43c173 от `upstream/main` 2b2847d3.
 
 От proposal отошли в двух местах:
 
