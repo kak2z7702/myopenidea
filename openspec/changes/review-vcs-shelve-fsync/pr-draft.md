@@ -1,6 +1,6 @@
 # Черновик PR
 
-Не открыт, ждёт слова Алекса. Ветка `fix/shelf-sync-before-revert` в форке, один коммит 2be65d14 от `upstream/main` 99fed337.
+Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14741. Ветка `fix/shelf-sync-before-revert` в форке, один коммит 2be65d14 от `upstream/main` 99fed337.
 
 **Title:** `fix(vcs): keep shelved changes when the power goes out after Shelve`
 

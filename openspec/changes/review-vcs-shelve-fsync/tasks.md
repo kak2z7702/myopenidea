@@ -7,4 +7,4 @@
 - [x] 3. Та же причина рядом: `delete_paths_in_entry` переписывает остаток полки. Проверка: XFS, Unshelve одного файла из двух → остаток пуст 9 из 9 на main, 0 из 9 с фиксом.
 - [x] 4. Весь crate. Проверка: `cargo test -p ide-vcs --no-fail-fast` → 617 passed; 19 тестов падают в облаке одинаково на main и с фиксом. clippy ide-vcs и `cargo fmt --all -- --check` → чисто.
 - [ ] 5. Весь workspace, macOS и Windows. В облаке не запускали, это покажет CI.
-- [ ] 6. Открыть PR по слову Алекса, текст в `pr-draft.md`.
+- [x] 6. PR 14741 открыт по слову Алекса, текст в `pr-draft.md`.
