@@ -1,6 +1,6 @@
 # Черновик PR
 
-Первая из двух правок: чтение `perf script` потоком. PR не открыт, ждём слова Алекса. Ветка `fix/perf-script-stream` в форке, один коммит bb10f3ed от `upstream/main` 2b2847d3.
+Первая из двух правок: чтение `perf script` потоком. Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14769. Ветка `fix/perf-script-stream` в форке, один коммит bb10f3ed от `upstream/main` 2b2847d3.
 
 **Title:** `perf(profiler): don't hold the whole output of perf script in memory`
 
