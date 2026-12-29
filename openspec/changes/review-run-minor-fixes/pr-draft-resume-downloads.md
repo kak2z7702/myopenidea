@@ -1,6 +1,6 @@
 # Черновик PR: пункт 4, докачка архивов
 
-PR ещё не открыт, ждёт слова Алекса. Ветка `fix/resume-tool-downloads` в форке, один коммит 14bc525f от `upstream/main` 2b2847d3. С веткой пункта 5 (`fix/tool-update-check-bounded`) сливается без конфликтов.
+Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14778. Ветка `fix/resume-tool-downloads` в форке, один коммит 14bc525f от `upstream/main` 2b2847d3. С веткой пункта 5 (`fix/tool-update-check-bounded`) сливается без конфликтов.
 
 Уточнения к proposal:
 
