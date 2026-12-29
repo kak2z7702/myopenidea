@@ -6,6 +6,6 @@
 - [x] 2. Запись через `ide_vfs::save_file`, ошибка чтения не подменяется пустым файлом.
 - [x] 3. Настоящий полный диск (tmpfs, 300 запусков): до правки обрезан 300 раз, после ни разу.
 - [x] 4. Весь crate. Проверка: `cargo test -p ide-agent` → 1257 passed; `cargo clippy -p ide-agent --all-targets -- -D warnings` и `cargo fmt --all -- --check` → чисто.
-- [x] 5. Патч PR 14686 ложится поверх без конфликта. Вместе не собирали.
+- [x] 5. Патч PR 14686 ложится поверх без конфликта, вместе `cargo test -p ide-agent --lib memory::tests` → 13 passed.
 - [ ] 6. Весь workspace, macOS и Windows. В облаке не запускали, это покажет CI.
 - [ ] 7. PR открыть только по слову Алекса, текст в `pr-draft.md`.
