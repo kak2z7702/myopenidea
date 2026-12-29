@@ -7,5 +7,5 @@
 - [x] 3. Настоящий полный диск (tmpfs, 300 запусков): до правки обрезан 300 раз, после ни разу.
 - [x] 4. Весь crate. Проверка: `cargo test -p ide-agent` → 1257 passed; `cargo clippy -p ide-agent --all-targets -- -D warnings` и `cargo fmt --all -- --check` → чисто.
 - [x] 5. Патч PR 14686 ложится поверх без конфликта, вместе `cargo test -p ide-agent --lib memory::tests` → 13 passed.
-- [ ] 6. Весь workspace, macOS и Windows. В облаке не запускали, это покажет CI.
+- [x] 6. PR 14759 слит. На macOS мейнтейнер нашёл падение нового теста (сам фикс не менялся) и поправил тест в PR 14871. На его main оба теста на Linux проходят. Windows отдельно не проверяли.
 - [x] 7. PR 14759 открыт по слову Алекса, текст в `pr-draft.md`. Перед открытием main не ушёл, чужих похожих PR нет.
