@@ -1,6 +1,6 @@
 # Черновик PR: пункт 2, длинные строки ClickHouse
 
-PR не открыт, ждём слова Алекса. Ветка `fix/clickhouse-row-reader-linear` в форке, один коммит 2adfbe8d от `upstream/main` 2b2847d3.
+Открыт 29 декабря по слову Алекса: https://github.com/l0ng-ai/openidea/pull/14821. Текст в PR совпадает с этим. Ветка `fix/clickhouse-row-reader-linear` в форке, один коммит 2adfbe8d от `upstream/main` 2b2847d3.
 
 Выигрыш заметен только на ячейках от 20 МБ. Алекс знает об этом и 29 декабря решил готовить PR.
 
