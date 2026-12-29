@@ -1,6 +1,6 @@
 # Черновик PR
 
-Ветка `perf/java-config-index-prefilter` в форке, один коммит 4e5c534a от `upstream/main` 2b2847d3. PR не открыт, ждёт слова Алекса.
+Ветка `perf/java-config-index-prefilter` в форке, один коммит 4e5c534a от `upstream/main` 2b2847d3. Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14794.
 
 **Title:** `perf(java): index configuration keys only from files that use @Value`
 
