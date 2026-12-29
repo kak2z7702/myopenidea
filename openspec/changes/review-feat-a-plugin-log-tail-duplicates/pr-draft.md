@@ -1,6 +1,6 @@
 # Черновик PR
 
-PR не открыт, ждёт слова Алекса. Ветка `fix/plugin-log-tail-once` в форке, один коммит d327fb16 от `upstream/main` 2b2847d3.
+Открыт 29 декабря по слову Алекса: https://github.com/l0ng-ai/openidea/pull/14770. Текст в PR совпадает с этим. Ветка `fix/plugin-log-tail-once` в форке, один коммит d327fb16 от `upstream/main` 2b2847d3.
 
 **Title:** `fix(run): show a plugin's log once when reading it is slow`
 
