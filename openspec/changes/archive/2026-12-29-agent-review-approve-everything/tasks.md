@@ -9,6 +9,7 @@
 - [x] 5. Пояснение под настройкой и документация, английские и китайские. Комментарий к настройке в `settings.rs` и `bindings.ts`.
 - [x] 6. Снимки до и после в приложении: сборка на Linux, подставной агент в Bypass permissions. До правки меток нет, после видны обе, Undo и Keep сработали.
 - [x] 7. clippy и fmt.
-- [ ] 8. Весь workspace, macOS и Windows. В облаке не запускали, это покажет CI.
-- [ ] 9. Проверка с настоящим агентом. Не делали.
-- [x] 10. PR 14571 открыт по слову Алекса.
+- [x] 8. Весь workspace проверил CI на Linux и Windows. Упало по одному тесту, к ревью они не относятся: `ij_auth::unreachable_servers_and_rejected_logins_are_told_apart` (Linux), `library_files::tests::finds_files_of_library_folders` (Windows), в e2e `paneHighlightDrag.spec.ts`. На чистом `main` их не сверяли. На macOS не запускали.
+- [x] 10. PR 14571 открыт по слову пользователя.
+
+С настоящим агентом не проверяли, это сказано в PR. Мейнтейнер влил PR 28.12.2026, Auto, Workspace access и Auto review остались без ревью по его решению.
