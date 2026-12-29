@@ -1,6 +1,6 @@
 # Черновик PR
 
-Не открыт, ждёт слова Алекса. Ветка `fix/unshelve-sync-before-delete` в форке, один коммит dd705e75 от `upstream/main` 2b2847d3.
+Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14776. Ветка `fix/unshelve-sync-before-delete` в форке, один коммит dd705e75 от `upstream/main` 2b2847d3.
 
 **Title:** `fix(vcs): keep unshelved changes when the power goes out after Unshelve`
 
