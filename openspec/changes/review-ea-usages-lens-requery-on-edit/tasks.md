@@ -7,4 +7,4 @@
 - [x] 3. Соседний код. `pnpm vitest run src/editor/lsp` → 6725 passed, `src/editor/core/cm` → 5224 passed; typecheck, lint, format:check, knip, build, check:bundle чистые.
 - [x] 4. Замер на rust-analyzer до и после, раздел «Замер 2026-12-29» в proposal.md.
 - [ ] 5. Весь `pnpm test`, e2e, живое приложение, macOS и Windows. В облаке не запускали, часть покажет CI.
-- [ ] 6. PR по отдельному слову Алекса, текст в `pr-draft.md`.
+- [ ] 6. Свой PR не открываем, есть PR 14820 с аккаунта Алекса. Дополнение к нему в `pr-14820-addition.md`, ждёт слова Алекса.
