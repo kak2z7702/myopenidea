@@ -1,6 +1,6 @@
 # Черновик PR
 
-Не открыт, ждёт слова Алекса. Ветка `fix/hermes-config-failed-write` в форке, один коммит 0d115945 от `upstream/main` 2b2847d3.
+Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14759. Ветка `fix/hermes-config-failed-write` в форке, один коммит 0d115945 от `upstream/main` 2b2847d3.
 
 **Title:** `fix(agents): keep Hermes's config.yaml whole when changing its memory setting fails`
 

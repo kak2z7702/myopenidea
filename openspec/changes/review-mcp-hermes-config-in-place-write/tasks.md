@@ -8,4 +8,4 @@
 - [x] 4. Весь crate. Проверка: `cargo test -p ide-agent` → 1257 passed; `cargo clippy -p ide-agent --all-targets -- -D warnings` и `cargo fmt --all -- --check` → чисто.
 - [x] 5. Патч PR 14686 ложится поверх без конфликта, вместе `cargo test -p ide-agent --lib memory::tests` → 13 passed.
 - [ ] 6. Весь workspace, macOS и Windows. В облаке не запускали, это покажет CI.
-- [ ] 7. PR открыть только по слову Алекса, текст в `pr-draft.md`.
+- [x] 7. PR 14759 открыт по слову Алекса, текст в `pr-draft.md`. Перед открытием main не ушёл, чужих похожих PR нет.
