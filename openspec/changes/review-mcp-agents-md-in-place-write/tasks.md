@@ -7,4 +7,4 @@
 - [x] 3. Настоящий полный диск (tmpfs, 300 запусков). Проверка: до правки файл испорчен 300 раз, после правки ни разу.
 - [x] 4. Весь crate. Проверка: `cargo test -p ide-agent` → 1253 passed; `cargo clippy -p ide-agent --all-targets -- -D warnings` и `cargo fmt --all -- --check` → чисто.
 - [ ] 5. Весь workspace, macOS и Windows. В облаке не запускали, это покажет CI. Новый тест собирается только на Unix.
-- [ ] 6. Открыть PR по слову Алекса, текст в `pr-draft.md`.
+- [x] 6. PR 14686 открыт по слову Алекса, текст в `pr-draft.md`. Перед открытием фикс проверен поверх `upstream/main` 72676bb9: 1253 passed.

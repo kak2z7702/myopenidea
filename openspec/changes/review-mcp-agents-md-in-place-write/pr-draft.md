@@ -1,6 +1,6 @@
 # Черновик PR
 
-Не открыт, ждёт слова Алекса. Ветка `fix/agents-md-failed-write` в форке, один коммит c27e9c71 от `upstream/main` 9dc93f64.
+Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14686. Ветка `fix/agents-md-failed-write` в форке, один коммит c27e9c71 от `upstream/main` 9dc93f64.
 
 **Title:** `fix(agents): keep AGENTS.md whole when adding to it fails`
 
