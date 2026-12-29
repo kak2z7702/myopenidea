@@ -94,6 +94,7 @@
 | review-agents-reload-loses-background-report  | fix/reload-after-background-task    | ef14cbd8c | нет   | https://github.com/l0ng-ai/openidea/pull/14113 | смержен                                | 2026-12-26   | гонка в конце хода: перезапуск сессии терял отчёт о фоновой задаче; worktree .worktrees/rv-task-sync; PR идёт перед review-agents-task-file-fsync                                                                                                                                                                                                                                                                                                                                                  |
 | review-mcp-agents-md-in-place-write           | fix/agents-md-failed-write          | c27e9c71  | нет   | https://github.com/l0ng-ai/openidea/pull/14686 | PR открыт                              | 2026-12-29   | нет в triage; из review-mcp-minor-fixes п.1; PR открыт по слову Алекса, CI ждём                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | review-eb-implementation-requests-twice       | fix/implementation-requests-once    | a8d690a52 | нет   | https://github.com/l0ng-ai/openidea/pull/14687 | PR открыт                              | 2026-12-29   | P2; маркеры и линза ищут реализации по очереди и берут ответы друг друга; первая линза не позже, чем раньше; замеры в design. Открыт 2026-12-29 04:12 UTC, правки мейнтейнерами выключены; в приложении, на macOS и Windows не проверяли                                                                                                                                                                                                                                                           |
+| review-vcs-shelve-fsync                       | fix/shelf-sync-before-revert        | 2be65d14  | нет   | нет                                            | в работе                               | 2026-12-29   | нет в triage; из review-vcs-minor-fixes п.4; ветка в форке, текст PR готов, ждём слова Алекса. Модель отключения питания: на main правки пропали в 30 из 32 срезов, с фиксом 0. Теста в репозитории нет. Не покрыто: сбой сразу после Unshelve                                                                                                                                                                                                                                                     |
 
 ## Очередь и остальные change'и
 
@@ -159,7 +160,6 @@
 | review-x-minor-fixes                           | P2        | 3     | не берём (наше решение) | нет   | нет                                            | кэши маленькие; пункт о старте ушёл в review-x-workbench-startup-measure; change заархивирован 2026-12-22                                                                                                  |
 | review-x-workbench-startup-measure             | P2        | 3     | не берём (наше решение) | нет   | нет                                            | на вопрос ответил чужой PR #12273, смержен 2026-12-23; change заархивирован 2026-12-24                                                                                                                     |
 | review-agents-task-file-fsync                  | нет       | нет   | смержен                 | нет   | https://github.com/l0ng-ai/openidea/pull/14149 | 2026-12-26: сброс в write_file при каждом сохранении, +5 мс на медианном файле, +46 мс на 97 МБ; тест, который падает до правки, только на macOS; ветка fix/agent-task-file-sync; lib.rs правит и PR #13655 |
-| review-vcs-shelve-fsync                        | нет       | нет   | не начат                | нет   | нет                                            | нет в review-triage.md; из review-vcs-minor-fixes п.4                                                                                                                                                      |
 
 ## Порядок работы
 
@@ -177,7 +177,6 @@
    - review-plat-minor-fixes, п.4, 7 и 9;
    - review-eb-py-import-invalidate: сначала решить, нужен ли он после #14427;
    - review-feat-a-minor-fixes, доступность и локализация;
-   - review-vcs-shelve-fsync;
    - review-data-minor-fixes, п.2 (ClickHouse);
    - review-feat-a-plugin-log-tail-duplicates;
    - review-feat-b-inspect-code-regroup;
