@@ -8,7 +8,7 @@
 - Короткий подсчёт только прокрученных строк больше не сокращает ожидание.
 - Прокрутка после правки снова ждёт 0,9 с, как и написано в тексте 14820. Сейчас она ждёт дольше.
 
-Проверка: четыре новых теста, три из них падают на коде 14820. Пять тестов самого 14820 проходят.
+Проверка: четыре новых теста, три из них падают на коде 14820. Пять тестов самого 14820 проходят. Замер в тексте сделан 29 декабря на самом 8fcb0e58, сравнивали с main acebdac3; `openidea-server` собран из main того же утра (2b2847d3).
 
 ## Текст PR 14820 после дополнения
 
@@ -23,14 +23,14 @@ After any edit, the usages CodeLens waited a fixed 900 ms and then asked the lan
 
 - New tests in `codeLens.test.ts`: the delay follows the last pass, stops at 10 s, grows after a cancelled pass, and shrinks again after a quick one; saving the file or counting only scrolled-in lines does not shorten it; a scroll, a settings change and another document's edit are handled as before. `pnpm vitest run src/editor/lsp`: 6726 passed.
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm knip`: pass.
-- Before and after with the real lens code, a real `openidea-server` and rust-analyzer 1.100.1, on the same 4-core Linux machine. The file is OpenIDEA's own `crates/ide-core/src/text.rs` with 12 lenses on screen; one pass takes about 31 s there. Each step types one letter, asks for completion at once, deletes the letter and pauses. Median and range of 16 completions, before and after alternating:
+- Before (main, acebdac3) and after (this branch, 8fcb0e58) with the real lens code, a real `openidea-server` and rust-analyzer 1.100.1, on the same 4-core Linux machine. The file is OpenIDEA's own `crates/ide-core/src/text.rs` with 12 lenses on screen; one pass takes about 31 s there. Each step types one letter, asks for completion at once, deletes the letter and pauses. Median and range of 10 completions per cell, before and after alternating:
 
 | Pause | Completion on main | Here | With the usages lens off |
 |---|---|---|---|
-| 2 s | 573 ms (450–645) | 184 ms (175–299) | 179 ms (164–288) |
-| 6 s | 932 ms (844–1084) | 183 ms (163–267) | 176 ms (163–258) |
+| 2 s | 559 ms (519–699) | 169 ms (157–268) | 159 ms (151–248) |
+| 6 s | 885 ms (756–989) | 164 ms (157–180) | 161 ms (155–173) |
 
-- Left alone after an edit, the lenses show the same counts as on main.
+- Left alone after an edit, the 12 lenses show the same counts as on main, in both rounds. Here the pass starts 10 s after the edit instead of 0.9 s.
 
 A pause longer than the wait still starts a pass, and the completion after it is as late as on main. Not tested: the running app, macOS, Windows, `e2e`, other slow language servers.
 
@@ -38,5 +38,7 @@ A pause longer than the wait still starts a pass, and the completion after it is
 
 The longer delay applies only after an edit in the same editor. Until it ends, background events (a file changed on disk, another document's edit, a server refresh) don't start the pass earlier; otherwise saving right after typing would bring back the 900 ms. Counts are still dropped on every `Text` change; they are not carried across a `ChangeSet`.
 
-Made with [Grok Build](https://cursor.com)
+First commit made with [Grok Build](https://cursor.com). Second commit and this description:
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
