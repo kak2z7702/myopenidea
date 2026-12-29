@@ -1,6 +1,6 @@
 # Черновик PR: сжатая запись memray
 
-Вторая из двух правок. PR не открыт, ждём слова Алекса. Ветка `perf/memray-aggregated` в форке, один коммит fa372cf2 от `upstream/main` 2b2847d3. С веткой perf (PR 14769) сливается без конфликта.
+Вторая из двух правок. Открыт 29 декабря: https://github.com/l0ng-ai/openidea/pull/14775. Ветка `perf/memray-aggregated` в форке, один коммит fa372cf2 от `upstream/main` 2b2847d3. С веткой perf (PR 14769) сливается без конфликта.
 
 **Title:** `perf(profiler): open memray profiles without replaying every allocation`
 

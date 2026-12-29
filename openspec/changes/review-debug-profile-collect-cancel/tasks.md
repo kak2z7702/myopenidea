@@ -23,4 +23,4 @@
 - [x] 2.3. Пустой файл записи: понятная ошибка вместо «memray transform failed». Фраза в документации, en и zh.
 - [x] 2.4. Тесты. Проверка: два новых падают на main; `cargo test -p ide-profiler` → 120 passed, 2 ignored; clippy и fmt чистые.
 - [ ] 2.5. Весь workspace, macOS и само приложение. В облаке не запускали.
-- [ ] 2.6. PR: текст в `pr-draft-memray.md`, открываем только по слову Алекса.
+- [x] 2.6. PR 14775 открыт по слову Алекса, текст в `pr-draft-memray.md`.
