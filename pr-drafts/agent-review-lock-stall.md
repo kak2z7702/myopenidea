@@ -1,6 +1,6 @@
 # Черновик PR: старт агента и коммит не ждут пересчёта ревью
 
-Ветка `fix/agent-review-lock-stall` в форке, один коммит bb806399 от `upstream/main` 226ca333. Спека: `openspec/changes/agent-review-lock-stall`. PR не открыт, ждёт слова Alex. «Allow edits by maintainers» выключить. Issue на это в upstream нет.
+Ветка `fix/agent-review-lock-stall` в форке, один коммит bb806399 от `upstream/main` 226ca333. Спека: `openspec/changes/agent-review-lock-stall`. Открыт 30 декабря по слову Alex: https://github.com/l0ng-ai/openidea/pull/15461. «Allow edits by maintainers» выключено. Issue на это в upstream нет.
 
 **Title:** `fix(agents): don't make agents and commits wait for review updates`
 
