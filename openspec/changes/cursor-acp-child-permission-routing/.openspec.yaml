@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-21
+# skip_specs не ставим: спека agent-subagent-sessions молчит о запросах разрешения дочернего агента.
+# Delta (ADDED requirement в agent-subagent-sessions) пишем, когда берём change в работу.
