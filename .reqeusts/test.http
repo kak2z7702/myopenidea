@@ -1,0 +1,163 @@
+# Список фич с группами A/B-экспериментов (v2).
+# Как v1, плюс данные A/B. Без JWT можно передать X-Device-Id для стабильного бакета эксперимента.
+
+### Auth
+# Получение JWT у auth-сервиса. Токен сохраняется в access_token для следующих запросов.
+POST {{auth_domain}}/api/v1/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&username={{auth_login}}&password={{auth_password}}
+
+> {%
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "Response status is not 201");
+    });
+
+    client.log("ct=" + response.contentType.mimeType + " body=" + JSON.stringify(response.body));
+    client.global.set("access_token", response.body.access_token);
+    client.log("saved=" + client.global.get("access_token"));
+
+    // У учётки с 2FA это не готовый токен, а временный (HS256): usedator его не примет, нужны два запроса MFA ниже.
+    client.global.set("mfa_url", response.body.mfa_required ? response.body.mfa_url : "");
+%}
+
+### MFA: начать проверку
+# Только для учёток с 2FA (mfa_required), остальные этот и следующий запрос пропускают.
+POST {{mfa_url}}
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{}
+
+> {%
+    client.test("MFA session started", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    const body = typeof response.body === "string" ? JSON.parse(response.body) : response.body;
+    client.global.set("verify_url", body.pipeline.workflow.verify_url);
+%}
+
+### MFA: ввести код
+# Впишите в totp_code свежий код из Google Authenticator и сразу запускайте запрос.
+@totp_code = 674906
+POST {{verify_url}}?code={{totp_code}}
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+> {%
+    const body = typeof response.body === "string" ? JSON.parse(response.body) : response.body;
+
+    // Где в ответе лежит готовый токен, заранее неизвестно, поэтому ищем поле access_token на любой глубине.
+    function findToken(node) {
+        if (!node || typeof node !== "object") return null;
+        if (node.access_token) return node.access_token;
+        for (const key in node) {
+            const found = findToken(node[key]);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    const token = findToken(body);
+    if (token) {
+        client.global.set("access_token", token);
+        client.log("access_token обновлён");
+    } else {
+        client.log("access_token не найден, body=" + JSON.stringify(body));
+    }
+
+    client.test("MFA passed", function() {
+        client.assert(token !== null, "No access_token in response");
+    });
+%}
+
+### Запрос
+#GET http://localhost:8080/v2/features?filter[phone_number]=79194675734
+#GET https://api.prod.amarkets.dev/v2/usedator/features?filter[phone_number]=79194675734
+GET https://api.stage.amarkets.dev/v2/usedator/features?filter[phone_number]=79194675734
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+X-Device-Id: device-example-001
+# Список фич с группами A/B-экспериментов (v2).
+# Как v1, плюс данные A/B. Без JWT можно передать X-Device-Id для стабильного бакета эксперимента.
+
+### Auth
+# Получение JWT у auth-сервиса. Токен сохраняется в access_token для следующих запросов.
+POST {{auth_domain}}/api/v1/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&username={{auth_login}}&password={{auth_password}}
+
+> {%
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 201, "Response status is not 201");
+    });
+
+    client.log("ct=" + response.contentType.mimeType + " body=" + JSON.stringify(response.body));
+    client.global.set("access_token", response.body.access_token);
+    client.log("saved=" + client.global.get("access_token"));
+
+    // У учётки с 2FA это не готовый токен, а временный (HS256): usedator его не примет, нужны два запроса MFA ниже.
+    client.global.set("mfa_url", response.body.mfa_required ? response.body.mfa_url : "");
+%}
+
+### MFA: начать проверку
+# Только для учёток с 2FA (mfa_required), остальные этот и следующий запрос пропускают.
+POST {{mfa_url}}
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{}
+
+> {%
+    client.test("MFA session started", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+
+    const body = typeof response.body === "string" ? JSON.parse(response.body) : response.body;
+    client.global.set("verify_url", body.pipeline.workflow.verify_url);
+%}
+
+### MFA: ввести код
+# Впишите в totp_code свежий код из Google Authenticator и сразу запускайте запрос.
+@totp_code = 674906
+POST {{verify_url}}?code={{totp_code}}
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+> {%
+    const body = typeof response.body === "string" ? JSON.parse(response.body) : response.body;
+
+    // Где в ответе лежит готовый токен, заранее неизвестно, поэтому ищем поле access_token на любой глубине.
+    function findToken(node) {
+        if (!node || typeof node !== "object") return null;
+        if (node.access_token) return node.access_token;
+        for (const key in node) {
+            const found = findToken(node[key]);
+            if (found) return found;
+        }
+        return null;
+    }
+
+    const token = findToken(body);
+    if (token) {
+        client.global.set("access_token", token);
+        client.log("access_token обновлён");
+    } else {
+        client.log("access_token не найден, body=" + JSON.stringify(body));
+    }
+
+    client.test("MFA passed", function() {
+        client.assert(token !== null, "No access_token in response");
+    });
+%}
+
+### Запрос
+#GET http://localhost:8080/v2/features?filter[phone_number]=79194675734
+#GET https://api.prod.amarkets.dev/v2/usedator/features?filter[phone_number]=79194675734
+GET https://api.stage.amarkets.dev/v2/usedator/features?filter[phone_number]=79194675734
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+X-Device-Id: device-example-001
+`
