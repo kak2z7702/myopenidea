@@ -1,6 +1,6 @@
 # Черновик PR: очередь ревью и Next File
 
-Открыт 30 декабря: https://github.com/l0ng-ai/openidea/pull/15384. Ветка `feat/agent-review-queue-status` в форке, один коммит 9ac85c77 от `upstream/main` 3125c5a3. Снимки в ветке `pr-assets/agent-review-queue`. Спека: `openspec/changes/agent-review-queue-status`.
+Открыт 30 декабря: https://github.com/l0ng-ai/openidea/pull/15384. Ветка `feat/agent-review-queue-status` в форке, коммит 9ac85c77 и слияние с `main` 139f62bf (30 декабря, `elsewhere` рядом с `pending` после PR 15382). Снимки в ветке `pr-assets/agent-review-queue`. Спека: `openspec/changes/agent-review-queue-status`.
 
 По CONTRIBUTING.md фичу начинают после метки `planned` на issue, а #13370 уже закрыта. Поэтому сначала issue: опубликована 30 декабря по слову Alex, https://github.com/l0ng-ai/openidea/issues/15379. PR открыт сразу по слову Alex, не дожидаясь метки.
 
