@@ -2,7 +2,7 @@
 
 Не открыт. Ветка `feat/agent-review-queue-status` в форке, один коммит 9ac85c77 от `upstream/main` 3125c5a3. Снимки в ветке `pr-assets/agent-review-queue`. Спека: `openspec/changes/agent-review-queue-status`.
 
-По CONTRIBUTING.md фичу начинают после метки `planned` на issue, а #13370 уже закрыта. Поэтому сначала issue (текст ниже), потом PR с её номером. Ни то ни другое не опубликовано, оба текста ждут слова Alex.
+По CONTRIBUTING.md фичу начинают после метки `planned` на issue, а #13370 уже закрыта. Поэтому сначала issue: опубликована 30 декабря по слову Alex, https://github.com/l0ng-ai/openidea/issues/15379. PR Alex просит открыть сразу, не дожидаясь метки; он ждёт их «да» на текст ниже.
 
 ## Issue
 
@@ -42,7 +42,7 @@ I have this working on a branch and can open a PR if you agree with the directio
 **Description:**
 
 ```markdown
-Closes #<n>
+Closes #15379
 
 ## What and why
 
