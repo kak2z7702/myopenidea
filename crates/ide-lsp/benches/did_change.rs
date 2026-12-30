@@ -1,8 +1,8 @@
-//! `cargo bench -p ide-lsp`: an incremental LSP change on a 1 MB document.
+//! `cargo bench -p ide-lsp`: an incremental LSP change on 1, 5 and 50 MB documents.
 
 use criterion::{Criterion, black_box, criterion_group, criterion_main};
 use ide_core::event::ServerStatus;
-use ide_core::{DocId, IdeEvent, LanguageId, Pos, Range};
+use ide_core::{CancellationToken, DocId, IdeEvent, LanguageId, Pos, Range};
 use ide_jsonrpc::{Handler, Peer};
 use ide_language::{LanguageConfig, LanguageRegistry, LanguageServerConfig};
 use ide_lsp::{Launcher, LspManager};
@@ -11,7 +11,9 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-struct MockServer;
+struct MockServer {
+    hover: bool,
+}
 
 impl Handler for MockServer {
     fn on_notification(&self, _method: &str, _params: Value) {}
@@ -20,6 +22,7 @@ impl Handler for MockServer {
         match method {
             "initialize" => Ok(json!({
                 "capabilities": {
+                    "hoverProvider": self.hover,
                     "textDocumentSync": { "openClose": true, "change": 2 }
                 }
             })),
@@ -31,6 +34,7 @@ impl Handler for MockServer {
 
 #[derive(Default)]
 struct MockLauncher {
+    hover: bool,
     servers: Mutex<Vec<Peer>>,
 }
 
@@ -45,7 +49,7 @@ impl Launcher for MockLauncher {
         let (server_io, client_io) = tokio::io::duplex(1 << 20);
         let (server_read, server_write) = tokio::io::split(server_io);
         let (client_read, client_write) = tokio::io::split(client_io);
-        let server = Peer::connect(server_read, server_write, Arc::new(MockServer));
+        let server = Peer::connect(server_read, server_write, Arc::new(MockServer { hover: self.hover }));
         self.servers.lock().unwrap().push(server);
         Ok(Peer::connect(client_read, client_write, handler))
     }
@@ -124,28 +128,82 @@ fn wait_until_ready(manager: &LspManager) {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Case {
+    Baseline,
+    InjectionProvider,
+    TwoDocs,
+    HeldSnapshot,
+}
+
 fn bench(c: &mut Criterion) {
+    for mb in [1, 5, 50] {
+        for (suffix, case) in [
+            ("", Case::Baseline),
+            ("_injection_provider", Case::InjectionProvider),
+            ("_two_docs", Case::TwoDocs),
+            ("_held_snapshot", Case::HeldSnapshot),
+        ] {
+            let name = format!("lsp/did_change_incremental_{mb}mb{suffix}");
+            bench_case(c, &name, case, mb << 20);
+        }
+    }
+}
+
+fn bench_case(c: &mut Criterion, name: &str, case: Case, bytes: usize) {
     let root = tempfile::tempdir().unwrap();
     let registry = Arc::new(LanguageRegistry::from_configs(vec![language_config()]));
     let manager = LspManager::with_launcher(
         root.path().to_owned(),
         registry,
         Arc::new(|_: IdeEvent| {}),
-        Arc::new(MockLauncher::default()),
+        Arc::new(MockLauncher { hover: case == Case::HeldSnapshot, ..Default::default() }),
     );
-    let text = sample_text(1 << 20);
+    if case == Case::InjectionProvider {
+        manager.set_injection_provider(Arc::new(|_, _, _, _| Vec::new()));
+    }
+    let text = sample_text(bytes);
     let path: PathBuf = root.path().join("large.mk");
     std::fs::write(&path, &text).unwrap();
     let doc = DocId::next();
     manager.did_open(doc, &path, &LanguageId::new("mock"), 1, &text);
+    if case == Case::TwoDocs {
+        manager.did_open(DocId::next(), &path, &LanguageId::new("mock"), 1, &text);
+    }
     wait_until_ready(&manager);
 
     let changes = [AppliedChange { range: Range::new(Pos::new(0, 4), Pos::new(0, 8)), text: "same".into() }];
     let mut version = 2;
-    c.bench_function("lsp/did_change_incremental_1mb", |b| {
-        b.iter(|| {
-            manager.did_change(doc, version, black_box(&changes), &|| unreachable!("valid incremental edit"));
-            version = version.wrapping_add(1);
+    let mut edit = || {
+        manager.did_change(doc, version, black_box(&changes), &|| unreachable!("valid incremental edit"));
+        version = version.wrapping_add(1);
+    };
+    c.bench_function(name, |b| {
+        if case != Case::HeldSnapshot {
+            b.iter(&mut edit);
+            return;
+        }
+        let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        b.iter_custom(|iters| {
+            runtime.block_on(async {
+                let mut elapsed = std::time::Duration::ZERO;
+                let mut remaining = iters;
+                while remaining > 0 {
+                    // Hover snapshots before its first await. Keep that future suspended
+                    // across one edit, then finish it and snapshot the new version.
+                    let mut hover = std::pin::pin!(manager.hover(doc, Pos::new(0, 4), CancellationToken::new()));
+                    if let std::task::Poll::Ready(result) = futures::poll!(&mut hover) {
+                        result.unwrap();
+                        continue;
+                    }
+                    let start = std::time::Instant::now();
+                    edit();
+                    elapsed += start.elapsed();
+                    hover.await.unwrap();
+                    remaining -= 1;
+                }
+                elapsed
+            })
         });
     });
 
