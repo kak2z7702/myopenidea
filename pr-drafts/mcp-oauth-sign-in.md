@@ -1,6 +1,6 @@
 # Черновик PR: вход в удалённые MCP-серверы через OAuth
 
-Не открыт, ждёт «да» от Алекса на текст. Ветка `feat/mcp-oauth-sign-in` в форке. Спека: `openspec/changes/mcp-oauth-sign-in`, это PR 1 из 4.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15963. Ветка `feat/mcp-oauth-sign-in` в форке. Спека: `openspec/changes/mcp-oauth-sign-in`, это PR 1 из 4.
 
 **Title:** `feat(agent): sign in to remote MCP servers with OAuth`
 
