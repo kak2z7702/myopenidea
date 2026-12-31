@@ -38,7 +38,7 @@ This is the first step of #9191, so the issue stays open. Not here yet: a sign-i
 - **Where credentials may go.** Only to `https` addresses, or to this computer when the MCP server itself runs here. The token is bound to the URL you signed in at: change the URL, and it isn't sent.
 - **Where signing in is allowed.** In a trusted project, or with no project open, like the agents' own sign-ins. **Test Connection** follows the same rule now, because it runs right after a sign-in. A project's own server still needs its trusted project and your approval.
 - **The browser comes back to your computer**, also in remote development, while the token exchange and the tokens stay on the project's host.
-- **`ide_http::oauth`** has the token request, PKCE and the callback listener on their own, so that the HTTP client's OAuth (#15938) can share them. Whichever merges second should switch to it; I'll do that.
+- **`ide_http::oauth`** has the token request, PKCE and the callback listener on their own, so that the HTTP client's OAuth can share them. #15938 is merged with a token request of its own; I'll switch it to this one in a follow-up.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
