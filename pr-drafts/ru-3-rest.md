@@ -1,6 +1,6 @@
 # Черновик PR: feat(i18n): complete the Russian translation
 
-Не открыт, ждёт «да» Алекса. Ветка `i18n/ru-rest` в форке.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15897. Ветка `i18n/ru-rest` в форке.
 
 **Title:** `feat(i18n): complete the Russian translation`
 

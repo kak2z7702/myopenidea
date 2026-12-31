@@ -1,6 +1,6 @@
 # Черновик PR: feat(i18n): translate agents, settings, Git, run, debug and workbench screens into Russian
 
-Не открыт, ждёт «да» Алекса. Ветка `i18n/ru-everyday` в форке.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15896. Ветка `i18n/ru-everyday` в форке.
 
 **Title:** `feat(i18n): translate agents, settings, Git, run, debug and workbench screens into Russian`
 
