@@ -74,7 +74,7 @@ Authorization: Bearer {{$auth.token("my-oauth")}}
 
 - `cargo nextest run -p ide-http -p ide-host`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check` без замечаний.
 - С PR 2 ещё `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm knip`, `pnpm gen:bindings` без замечаний.
-- Живая проверка с настоящим сервером OAuth (Keycloak в контейнере), не только с тестовым.
+- Живая проверка с настоящим сервером OAuth, не только с тестовым.
 
 ## Проверено для UI
 
