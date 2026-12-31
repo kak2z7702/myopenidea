@@ -1,6 +1,6 @@
 # Черновик PR: fix(i18n): make the Russian translations consistent and natural
 
-Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15894. Ветка `i18n/ru-fix-translations` в форке.
+Влит 31 декабря: https://github.com/l0ng-ai/openidea/pull/15894. Ветка `i18n/ru-fix-translations` в форке.
 
 **Title:** `fix(i18n): make the Russian translations consistent and natural`
 
