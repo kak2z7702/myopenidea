@@ -1,6 +1,6 @@
 # Черновик PR: OAuth 2.0 в HTTP-клиенте, Client Credentials
 
-Не открыт. Ветка `feat/http-client-oauth2` в форке. Спека: `openspec/changes/http-client-oauth2`, это PR 1 из 4.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15938. Ветка `feat/http-client-oauth2` в форке. Спека: `openspec/changes/http-client-oauth2`, это PR 1 из 4.
 
 **Title:** `feat(http-client): get OAuth 2.0 tokens for {{$auth.token("…")}}`
 
@@ -9,7 +9,7 @@
 ````markdown
 ## What and why
 
-A `.http` request can now use `{{$auth.token("my-api")}}`. OpenIDEA gets the access token as `Security` › `Auth` of the environment describes, keeps it in memory, and gets a new one when it expires. Until now the placeholder was an unresolved variable, so files written for the JetBrains HTTP Client couldn't be sent.
+A `.http` request can now use `{{$auth.token("my-api")}}`. OpenIDEA gets the access token as `Security` > `Auth` of the environment describes, keeps it in memory, and gets a new one when it expires. Until now the placeholder was an unresolved variable, so files written for the JetBrains HTTP Client couldn't be sent.
 
 This is the first step of the second half of #13378 and covers its example, the `Client Credentials` grant. Signing in with the browser (`Authorization Code`) comes next, so the issue stays open. Other grant types say that they are not supported, and the request isn't sent.
 

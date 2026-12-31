@@ -24,7 +24,7 @@
 
 - [x] 4.1 Раздел «OAuth 2.0» в `docs/en/guide/http-client.mdx` и `docs/zh/guide/http-client.mdx`, «Not supported» обновлён; `mcp.mdx` про второй вопрос.
 - [x] 4.2 Живая проверка с `oidc-provider` (Keycloak из облака недоступен): Client Credentials, неверный секрет, короткий срок токена.
-- [ ] 4.3 Полный набор проверок из proposal.md, черновик в `pr-drafts/`. PR только после «да» от Alex. `Closes #13378` не ставим.
+- [x] 4.3 Полный набор проверок из proposal.md, черновик в `pr-drafts/`. PR только после «да» от Alex. `Closes #13378` не ставим.
 
 ## PR 2. Authorization Code
 
