@@ -1,7 +1,7 @@
 # fix(sdk): build the Docker probe tests cleanly on Windows
 
 - Branch: `fix/clippy-windows-docker-tests`
-- PR: not opened, waits for Alex's yes
+- PR: https://github.com/l0ng-ai/openidea/pull/15988 (opened Dec 31, 2026)
 
 ## What and why
 
