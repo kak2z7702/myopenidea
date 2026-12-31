@@ -1,6 +1,6 @@
 # Черновик PR: диагностика для Claude Code
 
-Не открыт, ждёт «да» от Alex. Ветка `feat/claude-ide-diagnostics` в форке.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15788. Ветка `feat/claude-ide-diagnostics` в форке.
 
 **Title:** `feat(mcp): give Claude Code in the terminal the problems of the window`
 

@@ -1,6 +1,6 @@
 # Черновик PR: Claude Code и веб-версия
 
-Не открыт, ждёт «да» от Alex. Ветка `fix/claude-ide-web-server` в форке.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15787. Ветка `fix/claude-ide-web-server` в форке.
 
 **Title:** `fix(web): let Claude Code connect to openidea-server --web windows`
 

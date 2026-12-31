@@ -1,6 +1,6 @@
 # Черновик PR: выделение закрытого файла
 
-Не открыт, ждёт «да» от Alex. Ветка `fix/claude-ide-closed-file` в форке.
+Открыт 31 декабря: https://github.com/l0ng-ai/openidea/pull/15784. Ветка `fix/claude-ide-closed-file` в форке.
 
 **Title:** `fix(mcp): take a closed file's selection back from Claude Code`
 
