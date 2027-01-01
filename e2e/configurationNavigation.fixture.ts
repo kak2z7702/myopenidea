@@ -26,18 +26,21 @@ let hoverRequests = 0;
 let targetLine = 0;
 let clickedAt = 0;
 const latency: number[] = [];
-commands.lspGoto = async () => {
+commands.lspGotoDefinition = async () => {
   document.querySelector("#requests")!.textContent = String(++requests);
   await new Promise((resolve) => setTimeout(resolve, 500));
   return {
     status: "ok",
-    data: [
-      {
-        path: "/fixture/Settings.java",
-        uri: null,
-        range: { start: { line: targetLine, col: 24 }, end: { line: targetLine, col: 31 } },
-      },
-    ],
+    data: {
+      targets: [
+        {
+          path: "/fixture/Settings.java",
+          uri: null,
+          range: { start: { line: targetLine, col: 24 }, end: { line: targetLine, col: 31 } },
+        },
+      ],
+      origin: null,
+    },
   };
 };
 commands.lspHover = async () => {

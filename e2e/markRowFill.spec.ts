@@ -112,7 +112,7 @@ test("the Usages preview match covers the whole row", async ({ workbench: page }
 });
 
 // The navigation path needs a resolving target, which the configurationNavigation fixture
-// provides (a stubbed `lspGoto` behind a real CodeMirror editor).
+// provides (a stubbed `lspGotoDefinition` behind a real CodeMirror editor).
 baseTest("the navigation cursor covers the row's gap above and below the font", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "platform", { get: () => "MacIntel" }));
   await page.goto("/e2e/configurationNavigation.html");
