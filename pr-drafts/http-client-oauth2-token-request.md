@@ -1,6 +1,6 @@
 # refactor(http-client): share the token request with the MCP sign-in
 
-Ждёт «да» от Alex. Ветка `refactor/http-client-oauth2-token-request`.
+Открыт 1 января: https://github.com/l0ng-ai/openidea/pull/16108. Ветка `refactor/http-client-oauth2-token-request`.
 
 ## What and why
 
