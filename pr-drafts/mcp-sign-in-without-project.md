@@ -1,4 +1,4 @@
-<!-- Goes out only after Alex's yes. Branch fix/mcp-sign-in-without-project -->
+<!-- Opened as #16079 -->
 
 # fix(agents): sign in to MCP servers with no project open
 
