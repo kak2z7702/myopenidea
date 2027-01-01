@@ -1,4 +1,4 @@
-<!-- Branch fix/mcp-page-translated-errors; not opened -->
+<!-- Opened as #16166 -->
 
 # fix(agents): show the MCP page's errors in the interface language
 
