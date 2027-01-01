@@ -32,7 +32,7 @@
 
 - [x] 5.1 Адрес входа, `state`, PKCE (по умолчанию S256, `Plain`, свой verifier, `false`), обмен кода. Проверка: тест с вектором из RFC 7636, приложение B.
 - [x] 5.2 Событие `SignIn`, `http_sign_in_answer`, десктопная команда со слушателем, `pnpm gen:bindings`. Проверка: тесты на чужой `state`, иконку вкладки, занятый порт, не-loopback адрес, Stop, 5 минут.
-- [ ] 5.3 Ожидание в панели ответа, тексты в `en.json`, `zh.json` и `ru.json`. Проверка: vitest; скриншоты Islands Light и Islands Dark, узкое окно; фокус с клавиатуры.
+- [x] 5.3 Ожидание в панели ответа, тексты в `en.json`, `zh.json` и `ru.json`. Проверка: vitest; скриншоты Islands Light и Islands Dark, узкое окно; фокус с клавиатуры.
 - [x] 5.4 Refresh token и `$auth.idToken`, `Use ID Token`. Проверка: истёк → один refresh; `invalid_grant` → вход заново; сервер не вернул новый refresh token → остаётся старый.
 - [ ] 5.5 Удалённый проект и `--web`. Проверка: интеграционный тест с `openidea-server`; в `--web` понятная ошибка.
 - [ ] 5.6 MCP не открывает браузер. Документация, живая проверка с Keycloak, черновик PR.

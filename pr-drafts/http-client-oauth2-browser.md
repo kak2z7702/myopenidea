@@ -1,6 +1,6 @@
 # Черновик PR: OAuth 2.0 в HTTP-клиенте, вход в браузере
 
-Ждёт «да» от Alex. Ветка `feat/http-client-oauth2-browser` в форке. Спека: `openspec/changes/http-client-oauth2`, это PR 2 из 4.
+Открыт 1 января: https://github.com/l0ng-ai/openidea/pull/16080. Ветка `feat/http-client-oauth2-browser` в форке. Спека: `openspec/changes/http-client-oauth2`, это PR 2 из 4.
 
 **Title:** `feat(http-client): sign in in the browser for OAuth 2.0 tokens`
 
@@ -19,13 +19,9 @@ It uses the browser listener of #15963. The window's part of it moved to `src/pl
 
 ## How it was verified
 
-| Light | Dark |
-| --- | --- |
-| ![Waiting for the sign-in, light theme](https://raw.githubusercontent.com/kak2z7702/myopenidea/8a5d5983287653188c5c66cc57f16803b1874074/waiting-light.png) | ![Waiting for the sign-in, dark theme](https://raw.githubusercontent.com/kak2z7702/myopenidea/8a5d5983287653188c5c66cc57f16803b1874074/waiting-dark.png) |
-
-After the sign-in:
-
-![The answer of the API](https://raw.githubusercontent.com/kak2z7702/myopenidea/8a5d5983287653188c5c66cc57f16803b1874074/answer-light.png)
+| Waiting, light | Waiting, dark | The answer after the sign-in |
+| --- | --- | --- |
+| ![Waiting for the sign-in, light theme](https://raw.githubusercontent.com/kak2z7702/myopenidea/8a5d5983287653188c5c66cc57f16803b1874074/waiting-light.png) | ![Waiting for the sign-in, dark theme](https://raw.githubusercontent.com/kak2z7702/myopenidea/8a5d5983287653188c5c66cc57f16803b1874074/waiting-dark.png) | ![The answer of the API](https://raw.githubusercontent.com/kak2z7702/myopenidea/8a5d5983287653188c5c66cc57f16803b1874074/answer-light.png) |
 
 - In the desktop app on Linux, with a real server (`oidc-provider` 9.16) and an API that checks the token: the request waits, **Open Page Again** opens the same page, **Stop Request** closes the port, and after the sign-in the API answers 200. A script played the browser: it followed the page's redirects and filled in the server's forms.
 - With the same server, outside the app: clients with and without a secret, a fixed `Redirect URL`, a refresh after a 4-second token expired, and a sign-in the server refused.
