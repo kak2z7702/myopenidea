@@ -1,4 +1,4 @@
-<!-- Opened as #16166 -->
+<!-- Opened as #16166, merged Jan 1 2027 -->
 
 # fix(agents): show the MCP page's errors in the interface language
 
