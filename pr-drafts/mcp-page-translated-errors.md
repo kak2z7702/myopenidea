@@ -10,16 +10,16 @@ The page now translates its errors when it shows them. 45 texts were missing and
 
 Follow-up to #15963.
 
-| Before                                                                                                                                | After                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| ![Before: the two errors are in English](https://raw.githubusercontent.com/kak2z7702/myopenidea/pr-assets/mcp-page-errors/before.png) | ![After: the two errors are in Russian](https://raw.githubusercontent.com/kak2z7702/myopenidea/pr-assets/mcp-page-errors/after.png) |
-
 ## How it was verified
 
 - To reproduce on `main`: set the interface language to Russian or Chinese, open an untrusted project, press **Sign In…** or **Test Connection** on a remote MCP server.
 - New tests, in Russian: a refused sign-in, a command that exits at once, a command that never answers, and a server's own words, which stay unchanged.
 - The tests under `src/features/agents` and `src/platform`, the type check, oxlint and knip pass.
 - In the desktop app on Linux, in Russian: Restricted Mode, a server that is not running, a command that doesn't exist, a command that exits at once, broken JSON, JSON without servers, and a registry that can't be reached. Not tried on macOS or Windows.
+
+| Before                                                                                                                                | After                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ![Before: the two errors are in English](https://raw.githubusercontent.com/kak2z7702/myopenidea/pr-assets/mcp-page-errors/before.png) | ![After: the two errors are in Russian](https://raw.githubusercontent.com/kak2z7702/myopenidea/pr-assets/mcp-page-errors/after.png) |
 
 ## Review focus
 
