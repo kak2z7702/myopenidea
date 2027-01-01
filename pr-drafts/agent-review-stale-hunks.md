@@ -1,4 +1,4 @@
-<!-- Branch fix/agent-review-stale-hunks in the fork, commit 500351366 on upstream f53472d88. Not opened: waits for Alex. -->
+<!-- Opened as #16173 -->
 
 # fix(agents): clear review highlights of a tab whose file left the queue
 
