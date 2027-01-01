@@ -1,6 +1,6 @@
 # Черновик issue: панель ревью в любом текстовом файле
 
-Спека: `openspec/changes/agent-review-panel-in-any-file` (задача 1.1). Код начат 1 января по слову Alex, не дожидаясь ответа мейнтейнера. Issue публикуется только после «да» Alex на этот текст. Факты сверены с `upstream/main` `f53472d88`.
+Спека: `openspec/changes/agent-review-panel-in-any-file` (задача 1.1). Код начат 1 января по слову Alex, не дожидаясь ответа мейнтейнера. Опубликовано 1 января по слову Alex: https://github.com/l0ng-ai/openidea/issues/16169. Факты сверены с `upstream/main` `f53472d88`.
 
 Форма: **Feature request**, метка `enhancement` ставится сама; `needs-decision` просим в тексте.
 
