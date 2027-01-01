@@ -1,5 +1,7 @@
 # fix(agents): review what a background subagent edits after the turn
 
+<!-- Opened as #16174 -->
+
 ## What and why
 
 Before: with **Review edits in the editor** on, an edit that a background subagent made after its agent had ended the turn got no Keep and Undo. If the file was already waiting for you, the subagent's lines counted as accepted.

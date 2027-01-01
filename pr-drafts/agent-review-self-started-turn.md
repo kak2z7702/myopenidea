@@ -8,7 +8,7 @@ After: these edits wait for you by the same rules as in any turn: the setting is
 
 Such a turn was shown as running, but the review queue never heard of it. It is recorded now as it begins, with its own snapshot of the checkout, and ends with the agent's idle report.
 
-Follows #<номер первого PR>, which keeps the record while background subagents work.
+Follows #16174, which keeps the record while background subagents work.
 
 ## How it was verified
 
