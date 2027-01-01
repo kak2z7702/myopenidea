@@ -4,31 +4,31 @@
 
 ### 1. Общая часть (crate ide-http)
 
-- [ ] 1.1 `oauth/`: PKCE, `state`, адрес входа, запрос за токеном, разбор ошибки и `expires_in`. Если это уже принёс PR для issue 13378, берём оттуда. Проверка: `cargo nextest run -p ide-http oauth` → вектор из RFC 7636, приложение B; `none`, `basic`, `post`; редирект не выполнен; секрета в тексте ошибок нет.
+- [x] 1.1 `oauth/`: PKCE, `state`, адрес входа, запрос за токеном, разбор ошибки и `expires_in`. Если это уже принёс PR для issue 13378, берём оттуда. Проверка: `cargo nextest run -p ide-http oauth` → вектор из RFC 7636, приложение B; `none`, `basic`, `post`; редирект не выполнен; секрета в тексте ошибок нет.
 
 ### 2. Приём ответа браузера (src-tauri)
 
-- [ ] 2.1 `oauth_callback_begin`, `oauth_callback_wait`, `oauth_callback_cancel`, порт и путь параметрами. Проверка: `cargo nextest run -p openidea` → чужой путь получает 404 и ожидание не прерывает, занятый порт, отмена, 5 минут, закрытие окна.
+- [x] 2.1 `oauth_callback_begin`, `oauth_callback_wait`, `oauth_callback_cancel`, порт и путь параметрами. Проверка: `cargo nextest run -p openidea` → чужой путь получает 404 и ожидание не прерывает, занятый порт, отмена, 5 минут, закрытие окна.
 
 ### 3. Вход (crate ide-host)
 
-- [ ] 3.1 Поиск сервера авторизации. Проверка: `cargo nextest run -p ide-host mcp_oauth` → тест на каждый шаг раздела 2 из design.md, включая чужой `resource`, чужой `issuer`, `http` и нет PKCE.
-- [ ] 3.2 Саморегистрация. Проверка: тесты на `none`, выданный секрет, отказ от `127.0.0.1`.
-- [ ] 3.3 `agent_mcp_sign_in_start`, `agent_mcp_sign_in_finish`, `agent_mcp_sign_out`. Проверка: чужой `state` и `iss` отклонены; неодобренный сервер проекта и недоверенный проект отклонены.
-- [ ] 3.4 Хранение. Проверка: `cargo nextest run -p ide-host mcp_secrets` → токена нет ни в одном файле; сохранение настроек вход не удаляет; смена адреса выключает токен; переименование переносит; удаление стирает.
-- [ ] 3.5 Обновление и заголовок в `session_mcp_servers`, `agent_mcp_test` с токеном. Проверка: десять одновременных запросов → одно обновление; новый refresh token сохранён; `invalid_grant` → «Sign-in expired»; сеть недоступна → вход остаётся; свой `Authorization` не заменён.
+- [x] 3.1 Поиск сервера авторизации. Проверка: `cargo nextest run -p ide-host mcp_oauth` → тест на каждый шаг раздела 2 из design.md, включая чужой `resource`, чужой `issuer`, `http` и нет PKCE.
+- [x] 3.2 Саморегистрация. Проверка: тесты на `none`, выданный секрет, отказ от `127.0.0.1`.
+- [x] 3.3 `agent_mcp_sign_in_start`, `agent_mcp_sign_in_finish`, `agent_mcp_sign_out`. Проверка: чужой `state` и `iss` отклонены; неодобренный сервер проекта и недоверенный проект отклонены.
+- [x] 3.4 Хранение. Проверка: `cargo nextest run -p ide-host mcp_secrets` → токена нет ни в одном файле; сохранение настроек вход не удаляет; смена адреса выключает токен; переименование переносит; удаление стирает.
+- [x] 3.5 Обновление и заголовок в `session_mcp_servers`, `agent_mcp_test` с токеном. Проверка: десять одновременных запросов → одно обновление; новый refresh token сохранён; `invalid_grant` → «Sign-in expired»; сеть недоступна → вход остаётся; свой `Authorization` не заменён.
 
 ### 4. Сессия (crate ide-agent)
 
-- [ ] 4.1 Асинхронный хук перед `mcp_servers_for_session`, не дольше 10 с. Проверка: `cargo nextest run -p ide-agent mcp` → заголовок доходит до Claude Code, Codex, Copilot и ACP; в журнале и файле задачи токена нет; зависший сервер авторизации не держит старт.
+- [x] 4.1 Асинхронный хук перед `mcp_servers_for_session`, не дольше 10 с. Проверка: `cargo nextest run -p ide-agent mcp` → заголовок доходит до Claude Code, Codex, Copilot и ACP; в журнале и файле задачи токена нет; зависший сервер авторизации не держит старт.
 
 ### 5. Окно и сдача
 
-- [ ] 5.1 Состояния карточки, тексты в `en.json`, `zh.json` и `ru.json`, `pnpm gen:bindings`. Проверка: `pnpm vitest run src/features/agents/mcpServers.test.tsx`; скриншоты Islands Light и Islands Dark, узкое окно; фокус с клавиатуры.
-- [ ] 5.2 Удалённый проект. Проверка: интеграционный тест с `openidea-server` → токен на стороне компьютера, на диске сервера его нет; `--web` показывает пояснение.
-- [ ] 5.3 `docs/en/guide/agents.mdx` и `docs/zh/guide/agents.mdx`.
+- [x] 5.1 Состояния карточки, тексты в `en.json`, `zh.json` и `ru.json`, `pnpm gen:bindings`. Проверка: `pnpm vitest run src/features/agents/mcpServers.test.tsx`; скриншоты Islands Light и Islands Dark, узкое окно; фокус с клавиатуры.
+- [x] 5.2 Удалённый проект. Проверка: интеграционный тест с `openidea-server` → токен на стороне компьютера, на диске сервера его нет; `--web` показывает пояснение.
+- [x] 5.3 `docs/en/guide/agents.mdx` и `docs/zh/guide/agents.mdx`.
 - [ ] 5.4 Живая проверка на Mac: два сервера с разными серверами авторизации, перезапуск IDE, Sign Out. Проверка: агент вызвал инструмент сервера.
-- [ ] 5.5 Полный набор проверок из proposal.md, черновик в `pr-drafts/`. PR только после «да» от Alex. `Closes #9191` не ставим.
+- [x] 5.5 Полный набор проверок из proposal.md, черновик в `pr-drafts/`. PR только после «да» от Alex. `Closes #9191` не ставим.
 
 ## PR 2. Долгие сессии
 
