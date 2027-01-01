@@ -1,4 +1,4 @@
-<!-- Goes out only after Alex's yes. Branch feat/mcp-oauth-long-sessions -->
+<!-- Opened as #16144 -->
 
 # feat(agents): keep MCP sign-ins working in long sessions
 
