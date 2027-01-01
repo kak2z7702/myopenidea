@@ -1,6 +1,6 @@
 # Черновик PR: OAuth 2.0 в HTTP-клиенте, вход в браузере
 
-Открыт 1 января: https://github.com/l0ng-ai/openidea/pull/16080. Ветка `feat/http-client-oauth2-browser` в форке. Спека: `openspec/changes/http-client-oauth2`, это PR 2 из 4.
+Принят 1 января: https://github.com/l0ng-ai/openidea/pull/16080. Ветка `feat/http-client-oauth2-browser` в форке. Спека: `openspec/changes/http-client-oauth2`, это PR 2 из 4.
 
 **Title:** `feat(http-client): sign in in the browser for OAuth 2.0 tokens`
 
