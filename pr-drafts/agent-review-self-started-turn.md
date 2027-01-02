@@ -1,5 +1,7 @@
 # fix(agents): review the turns an agent starts by itself
 
+<!-- Opened as #16216 -->
+
 ## What and why
 
 Before: an agent can go on without a message from you. Claude Code, for one, wakes up when its background subagent is done. With **Review edits in the editor** on, what it then wrote got no Keep and Undo.
