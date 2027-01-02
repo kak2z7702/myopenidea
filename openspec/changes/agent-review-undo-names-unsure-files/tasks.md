@@ -10,5 +10,5 @@
 
 ## 3. Проверки перед PR
 
-- [ ] 3.1 Тесты `ide-agent`, тесты ревью в `ide-host`, vitest, clippy, fmt, typecheck, lint.
-- [ ] 3.2 Окно в приложении, Islands Light и Islands Dark, снимки до и после.
+- [x] 3.1 Тесты `ide-agent`, тесты ревью в `ide-host`, vitest, clippy, fmt, typecheck, lint.
+- [x] 3.2 Окно в приложении, Islands Light и Islands Dark, снимки до и после. Linux, агент поддельный.
