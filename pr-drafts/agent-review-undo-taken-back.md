@@ -1,5 +1,7 @@
 # fix(agents): bring closed files back to review when Undo All is taken back
 
+<!-- Opened as #16249 -->
+
 ## What and why
 
 Before: you pressed **Undo All Agent Changes**, then **Undo** in the notification. The agent's text was back in every file, but a file it had changed and that had no open tab usually wasn't on review again: its changes counted as accepted, with no Keep and Undo.
