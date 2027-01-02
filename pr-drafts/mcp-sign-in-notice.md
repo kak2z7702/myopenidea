@@ -1,4 +1,4 @@
-<!-- Not opened. Branch feat/mcp-sign-in-notice at fb855fe07. Waits for Alex's yes. -->
+<!-- Opened as #16223 -->
 
 # feat(agents): say when the sign-in to an MCP server expired
 
