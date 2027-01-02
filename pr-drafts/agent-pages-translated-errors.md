@@ -1,4 +1,4 @@
-<!-- Not opened yet -->
+<!-- Opened as #16218 -->
 
 # fix(agents): show errors of the agent pages in the interface language
 

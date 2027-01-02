@@ -13,4 +13,4 @@
 
 ## 3. PR
 
-- [ ] 3.1 Текст PR в `pr-drafts/agent-pages-translated-errors.md`, снимки в разделе «How it was verified». Открывать только после «да» Алекса на готовый текст.
+- [x] 3.1 Текст PR в `pr-drafts/agent-pages-translated-errors.md`, снимки в разделе «How it was verified». Открывать только после «да» Алекса на готовый текст. Открыт: #16218.
