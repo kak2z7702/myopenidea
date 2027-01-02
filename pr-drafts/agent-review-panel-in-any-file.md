@@ -1,6 +1,6 @@
 # Черновик PR: панель ревью в любом текстовом файле
 
-Issue: https://github.com/l0ng-ai/openidea/issues/16169 (опубликовано 1 января по слову Alex). Ветка `feat/agent-review-panel-in-any-file` в форке, коммит 33f5f885 от `main` f53472d88. Снимки в ветке `pr-assets/review-any-file`. Спека: `openspec/changes/agent-review-panel-in-any-file`. PR открывается только после «да» Alex на этот текст. «Allow edits by maintainers» выключено.
+Issue: https://github.com/l0ng-ai/openidea/issues/16169 (опубликовано 1 января по слову Alex, 2 января l0ng-ai согласился и поставил `planned`). Ветка `feat/agent-review-panel-in-any-file` в форке, коммит 2e88332c, `main` ef96b1ad влит 2 января. Снимки в ветке `pr-assets/review-any-file`. Спека: `openspec/changes/agent-review-panel-in-any-file`. PR открывается только после «да» Alex на этот текст. «Allow edits by maintainers» выключено.
 
 **Title:** `feat(agents): answer the whole review queue from a file without changes`
 
@@ -18,14 +18,14 @@ While other files wait for review, a file without changes of its own had only **
 - **Keep All** asks first when no change is on screen, also from Find Action, because Keep can't be undone. In a file with waiting changes it still doesn't ask.
 - When the answer makes the bar go away, the focus goes to the editor instead of getting lost.
 
-This changes default behavior, so it waits for the decision in #16169.
+This changes default behavior, as agreed in #16169.
 
 ## How it was verified
 
 - `navigation.test.ts`: the four new cases for a file outside the queue fail with the sources of `main` and pass here. A new case also checks that **Keep File** still opens the next file by path.
 - `keep.test.ts` (new) and `panel.test.tsx`: when Keep All asks, Cancel, a file the agent edits while the question is open, one file and several, the buttons, the focus.
-- `playwright test e2e/agentInlineReview.spec.ts` in Chromium: 40 passed. New cases: both ends of the queue by button, shortcut and status bar; a second click at the same place answers nothing; the question from the bar and with an agent chat open; the focus after Cancel, Keep All and Undo All; the bar in English, Russian and Chinese in editors 900, 600, 481 and 320 px wide.
-- `vitest run src/features/agents src/platform`: 4617 passed, 12 skipped.
+- `playwright test e2e/agentInlineReview.spec.ts` in Chromium: 41 passed. New cases: both ends of the queue by button, shortcut and status bar; a second click at the same place answers nothing; the question from the bar and with an agent chat open; the focus after Cancel, Keep All and Undo All; the bar in English, Russian and Chinese in editors 900, 600, 481 and 320 px wide.
+- `vitest run src/features/agents src/platform`: 4628 passed, 12 skipped.
 - `pnpm typecheck`, `oxlint`, `oxfmt --check`, `knip`, `pnpm build`: no errors.
 - Not run: WebKit, and the desktop app with a real agent. The screenshots are from the UI in a browser with a stubbed queue.
 
@@ -50,4 +50,6 @@ Keep All by keyboard:
 ## Review focus
 
 `keepAll` in `keep.ts` decides when to ask. The button on this bar always asks: with two editor groups, the active one can be another editor that does show changes.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ````
