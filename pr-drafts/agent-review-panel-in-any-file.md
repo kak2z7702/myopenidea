@@ -1,6 +1,6 @@
 # Черновик PR: панель ревью в любом текстовом файле
 
-Issue: https://github.com/l0ng-ai/openidea/issues/16169 (опубликовано 1 января по слову Alex, 2 января l0ng-ai согласился и поставил `planned`). Ветка `feat/agent-review-panel-in-any-file` в форке, коммит 2e88332c, `main` ef96b1ad влит 2 января. Снимки в ветке `pr-assets/review-any-file`. Спека: `openspec/changes/agent-review-panel-in-any-file`. PR открывается только после «да» Alex на этот текст. «Allow edits by maintainers» выключено.
+Issue: https://github.com/l0ng-ai/openidea/issues/16169 (опубликовано 1 января по слову Alex, 2 января l0ng-ai согласился и поставил `planned`). Ветка `feat/agent-review-panel-in-any-file` в форке, коммит 2e88332c, `main` ef96b1ad влит 2 января. Снимки в ветке `pr-assets/review-any-file`. Спека: `openspec/changes/agent-review-panel-in-any-file`. Открыт 2 января по слову Alex: https://github.com/l0ng-ai/openidea/pull/16217. «Allow edits by maintainers» выключено.
 
 **Title:** `feat(agents): answer the whole review queue from a file without changes`
 
