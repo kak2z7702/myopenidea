@@ -1,6 +1,6 @@
 # fix(agents): review what a background subagent edits after the turn
 
-<!-- Opened as #16174 -->
+<!-- Opened as #16174, merged 2027-01-02 -->
 
 ## What and why
 

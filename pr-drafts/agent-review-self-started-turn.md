@@ -1,6 +1,6 @@
 # fix(agents): review the turns an agent starts by itself
 
-<!-- Opened as #16216 -->
+<!-- Opened as #16216, merged 2027-01-02 -->
 
 ## What and why
 
