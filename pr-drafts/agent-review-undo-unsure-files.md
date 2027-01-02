@@ -1,5 +1,7 @@
 # fix(agents): name files the agent may not have changed before Undo All
 
+<!-- Opened as #16244 -->
+
 ## What and why
 
 While a command or subagent of the agent runs, every write to the checkout counts as the agent's: a command doesn't say which files it changes. So a file you edit in a terminal meanwhile waits for review too, and **Undo All Agent Changes** takes your edit back. The question before it named new files of unknown origin, but not existing ones, and said "Your changes beside them stay".

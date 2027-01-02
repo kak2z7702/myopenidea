@@ -1,0 +1,4 @@
+- [x] 1.1 Тест `agent_review_changed_file_waits_again_when_its_undo_is_taken_back`: падает на `upstream/main`.
+- [x] 1.2 Фикс в `review_restored`.
+- [ ] 2.1 Тесты `ide-agent`, тесты ревью в `ide-host`, clippy, fmt.
+- [ ] 2.2 В приложении на Linux: пять отмен Undo All подряд, `cart.ts` возвращается каждый раз.
