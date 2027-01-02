@@ -8,12 +8,14 @@ After: these edits wait for you by the same rules as in any turn: the setting is
 
 Such a turn was shown as running, but the review queue never heard of it. It is recorded now as it begins, with its own snapshot of the checkout, and ends with the agent's idle report.
 
+Where that report never comes, as when the agent is closed or crashes, the next full comparison of the checkout ends the record, but only one that began after the agent was done. The record #16174 keeps for subagents now ends the same way: a comparison already under way could drop it and lose the last edit.
+
 Follows #16174, which keeps the record while background subagents work.
 
 ## How it was verified
 
-- Bug fix: 7 new tests in `agent_review_background.rs`, with a scripted ACP agent. Without the fix 6 of them fail, here all pass. They cover edits others made before and during such a turn, a message sent during it, a stopped one, one that begins while the turn before still settles, a subagent it resumes, the mode and the setting.
-- `cargo test -p ide-agent --lib`: 1328 passed. `cargo test -p ide-host --test integration agent_review`: 106 passed, 1 failed. The failing `agent_review_commit_of_a_filtered_file_accepts_the_users_only` fails on main on this machine too, where Git is wrapped not to run filters.
+- Bug fix: 7 new tests in `agent_review_background.rs`, with a scripted ACP agent. Without the fix 6 of them fail, here all pass. They cover edits others made before and during such a turn, a message sent during it, a stopped one, one that begins while the turn before still settles, a subagent it resumes, the mode and the setting. One more, in `ide-agent`, has the agent write a file and stop while a comparison is under way.
+- `cargo test -p ide-agent --lib`: 1329 passed. `cargo test -p ide-host --test integration agent_review`: 106 passed, 1 failed. The failing `agent_review_commit_of_a_filtered_file_accepts_the_users_only` fails on main on this machine too, where Git is wrapped not to run filters.
 - `cargo fmt --all --check` and clippy on `ide-agent` and the `ide-host` tests pass.
 - Not tried: the desktop app with a real Claude Code, Codex or Copilot.
 
